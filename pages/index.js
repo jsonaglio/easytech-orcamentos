@@ -9,6 +9,7 @@ import BuilderSidebar from '../components/builder/BuilderSidebar'
 import BuilderStep from '../components/builder/BuilderStep'
 import ResumoOrcamento from '../components/orcamento/ResumoOrcamento'
 import ProductForm from '../components/catalog/ProductForm'
+import EditModal from '../components/catalog/EditModal'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
@@ -146,17 +147,13 @@ export default function Home() {
       )}
 
       {editModal&&(
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.75)',zIndex:200,display:'flex',alignItems:'center',justifyContent:'center',padding:20}}>
-          <div style={{background:'var(--surface)',border:'1px solid var(--border2)',borderRadius:16,padding:28,width:520,maxWidth:'95vw',maxHeight:'90vh',overflowY:'auto'}}>
-            <div style={{fontWeight:800,fontSize:16,marginBottom:4}}>✏️ Editar Produto</div>
-            <div style={{fontSize:12,color:'var(--text2)',marginBottom:20}}>{editModal.nome}</div>
-            <ProductForm values={editForm} onChange={(k,v)=>setEditForm(f=>({...f,[k]:v}))} />
-            <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
-              <button onClick={()=>setEditModal(null)} style={{padding:'9px 20px',border:'1px solid var(--border2)',borderRadius:'var(--radius)',background:'transparent',color:'var(--text2)',fontSize:13,fontWeight:600,cursor:'pointer'}}>Cancelar</button>
-              <button onClick={saveEdit} style={{...btnGreen,padding:'9px 20px'}}>💾 Salvar alterações</button>
-            </div>
-          </div>
-        </div>
+        <EditModal
+          product={editModal}
+          values={editForm}
+          onChange={(k,v)=>setEditForm(f=>({...f,[k]:v}))}
+          onCancel={()=>setEditModal(null)}
+          onSave={saveEdit}
+        />
       )}
     </>
   )
