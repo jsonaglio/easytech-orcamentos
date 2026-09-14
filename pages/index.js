@@ -170,7 +170,7 @@ export default function Home() {
     })
     let totY=BOX_Y+BOX_H+16
     if(desconto>0){doc.setFont('helvetica','normal');doc.setFontSize(9);clr('#A0A0A0');txt('Subtotal',M,totY);txt(fmtBRL(subtotal),W-M-doc.getTextWidth(fmtBRL(subtotal)),totY);totY+=16;clr('#22C55E');txt('Desconto',M,totY);const dStr='- '+fmtBRL(desconto);txt(dStr,W-M-doc.getTextWidth(dStr),totY);totY+=16}
-    doc.setFont('helvetica','normal');doc.setFontSize(9);clr('#A0A0A0');const instTotal='ou 12x de '+fmtBRL(totalPrazo/12)+' (total '+fmtBRL(totalPrazo)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+14)
+    doc.setFont('helvetica','normal');doc.setFontSize(9);clr('#A0A0A0');const instTotal='ou 12x de '+fmtBRL(totalPrazo/12)+' no cartao de credito (total '+fmtBRL(totalPrazo)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+14)
     if(cli.obs){clr('#555555');doc.setFontSize(8);txt('Obs: '+safe(cli.obs),M,totY+28)}
     const VAL_Y=totY+24,VAL_H=54;fill('#22C55E');rbox(M,VAL_Y,W-2*M,VAL_H,27)
     doc.setFont('helvetica','bold');doc.setFontSize(11);clr('#000000');txt('VALOR A VISTA',M+26,VAL_Y+VAL_H/2+4);doc.setFontSize(18);const vs=fmtBRL(total);txt(vs,W-M-doc.getTextWidth(vs)-26,VAL_Y+VAL_H/2+6)
@@ -315,7 +315,7 @@ export default function Home() {
                 <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--text2)',marginBottom:4}}><span>Subtotal</span><span style={{fontFamily:'DM Mono,monospace'}}>{fmtBRL(subtotal)}</span></div>
                 {desconto>0&&<div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--green)',marginBottom:4}}><span>Desconto</span><span style={{fontFamily:'DM Mono,monospace'}}>− {fmtBRL(desconto)}</span></div>}
                 <div style={{display:'flex',justifyContent:'space-between',fontSize:16,fontWeight:700,marginTop:10,paddingTop:10,borderTop:'1px solid var(--border)'}}><span>Total à vista</span><span style={{fontFamily:'DM Mono,monospace',color:'var(--green)'}}>{fmtBRL(total)}</span></div>
-                <div style={{fontSize:11,color:'var(--amber)',textAlign:'right',marginTop:4,fontStyle:'italic'}}>ou 12x de {fmtBRL(totalPrazo/12)} (total {fmtBRL(totalPrazo)})</div>
+                <div style={{fontSize:11,color:'var(--amber)',textAlign:'right',marginTop:4,fontStyle:'italic'}}>ou 12x de {fmtBRL(totalPrazo/12)} no cartão de crédito (total {fmtBRL(totalPrazo)})</div>
               </>}
               <div style={{display:'flex',flexDirection:'column',gap:7,margin:'12px 0'}}>
                 {[['nome','👤 Nome do cliente'],['tel','📱 WhatsApp'],['email','✉️ E-mail']].map(([k,ph])=>(
