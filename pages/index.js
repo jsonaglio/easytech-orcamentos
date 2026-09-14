@@ -1,8 +1,6 @@
 import Head from 'next/head'
 import { useState, useCallback } from 'react'
 import { STEPS } from '../lib/constants'
-import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
-import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
 import Header from '../components/Header'
 import BuilderSidebar from '../components/builder/BuilderSidebar'
