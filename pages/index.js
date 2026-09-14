@@ -5,9 +5,8 @@ import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
 import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
 import Header from '../components/Header'
-import ProductCard from '../components/builder/ProductCard'
-import ItemAvulsoForm from '../components/builder/ItemAvulsoForm'
 import BuilderSidebar from '../components/builder/BuilderSidebar'
+import BuilderStep from '../components/builder/BuilderStep'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
@@ -46,36 +45,25 @@ export default function Home() {
         <div style={{display:'grid',gridTemplateColumns:'260px 1fr 320px',minHeight:'calc(100vh - 60px)'}}>
           <BuilderSidebar steps={STEPS} currentStep={step} cart={cart} progPct={progPct} onStepClick={(i)=>{setStep(i);setSearch('')}} />
 
-          <main style={{padding:28,overflowY:'auto'}}>
-            <div style={{marginBottom:22}}>
-              <div style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:1,color:'var(--green)',marginBottom:6}}>Passo {step+1} de {STEPS.length}</div>
-              <div style={{fontSize:24,fontWeight:800,letterSpacing:'-.5px'}}>{STEPS[step].label}</div>
-              <div style={{fontSize:13,color:'var(--text2)',marginTop:6}}>{STEPS[step].sub}</div>
-            </div>
-            <div style={{position:'relative',marginBottom:16}}>
-              <span style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text3)',pointerEvents:'none'}}>🔎</span>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar produto…" style={{...inpStyle,paddingLeft:36}} onFocus={e=>e.target.style.borderColor='var(--green)'} onBlur={e=>e.target.style.borderColor='var(--border2)'}/>
-            </div>
-            {!stepProds.length?(
-              <div style={{textAlign:'center',padding:'48px 24px',color:'var(--text3)',border:'1px dashed var(--border2)',borderRadius:'var(--radius-lg)'}}>
-                <CatIcon cat={STEPS[step].key} size={36} style={{display:'block',margin:'0 auto 10px'}}/>
-                <div style={{fontSize:14,marginBottom:8}}>Nenhum <strong>{STEPS[step].label}</strong> no catálogo</div>
-                <div style={{fontSize:12}}><span style={{color:'var(--green)',cursor:'pointer'}} onClick={()=>setTab('catalog')}>Cadastre no Catálogo</span> ou adicione avulso abaixo.</div>
-              </div>
-            ):(
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:12,marginBottom:24}}>
-                {stepProds.map(p=>(
-                  <ProductCard key={p.id} product={p} selected={cart[STEPS[step].key]?.prodId===p.id} onSelect={selectProd} />
-                ))}
-              </div>
-            )}
-            <ItemAvulsoForm nome={avNome} preco={avPreco} onNomeChange={setAvNome} onPrecoChange={setAvPreco} onAdd={addAvulso} />
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-              <button onClick={()=>{if(step>0){setStep(s=>s-1);setSearch('')}}} disabled={step===0} style={{padding:'9px 18px',border:'1px solid var(--border2)',borderRadius:'var(--radius)',background:'transparent',color:'var(--text2)',fontSize:13,fontWeight:600,cursor:step===0?'not-allowed':'pointer',opacity:step===0?.3:1}}>← Anterior</button>
-              <span style={{fontSize:12,color:'var(--text3)'}}>{STEPS[step].required?'⚠️ Obrigatório':'Opcional — pode pular'}</span>
-              <button onClick={()=>{if(step<STEPS.length-1){setStep(s=>s+1);setSearch('')}else showToast('🎉 Configuração concluída!')}} style={{padding:'9px 22px',border:'none',borderRadius:'var(--radius)',background:'var(--green)',color:'#000',fontSize:13,fontWeight:700,cursor:'pointer'}}>{step===STEPS.length-1?'✅ Finalizar':'Próximo →'}</button>
-            </div>
-          </main>
+          <BuilderStep
+            stepIndex={step}
+            stepsLength={STEPS.length}
+            stepMeta={STEPS[step]}
+            search={search}
+            onSearchChange={setSearch}
+            products={stepProds}
+            selectedProdId={cart[STEPS[step].key]?.prodId}
+            onSelectProduct={selectProd}
+            onGoToCatalog={()=>setTab('catalog')}
+            avNome={avNome}
+            avPreco={avPreco}
+            onAvNomeChange={setAvNome}
+            onAvPrecoChange={setAvPreco}
+            onAddAvulso={addAvulso}
+            onPrev={()=>{if(step>0){setStep(s=>s-1);setSearch('')}}}
+            onNext={()=>{if(step<STEPS.length-1){setStep(s=>s+1);setSearch('')}}}
+            onFinish={()=>showToast('🎉 Configuração concluída!')}
+          />
 
           <aside style={{background:'var(--surface)',borderLeft:'1px solid var(--border)',position:'sticky',top:60,height:'calc(100vh - 60px)',display:'flex',flexDirection:'column',overflow:'hidden'}}>
             <div style={{padding:16,borderBottom:'1px solid var(--border)',flexShrink:0}}>
