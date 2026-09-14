@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { STEPS, CATEGORIES } from '../lib/constants'
 import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
 import CatIcon from '../components/CatIcon'
+import Toast from '../components/Toast'
 
 export default function Home() {
   const [tab, setTab] = useState('builder')
@@ -147,7 +148,7 @@ export default function Home() {
         <style>{`*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--surface3:#272727;--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);--green:#22c55e;--green-dim:#16a34a;--green-glow:rgba(34,197,94,.18);--green-dark:#052e16;--text:#f0f0f0;--text2:#a0a0a0;--text3:#555;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--radius:10px;--radius-lg:14px}body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}input,select,textarea,button{font-family:'Montserrat',sans-serif}::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}`}</style>
       </Head>
 
-      <div style={{position:'fixed',bottom:24,left:'50%',transform:`translateX(-50%) translateY(${toast?'0':'8px'})`,background:'var(--surface)',border:'1px solid var(--border2)',color:'var(--text)',padding:'10px 20px',borderRadius:50,fontSize:13,fontWeight:500,zIndex:999,opacity:toast?1:0,transition:'all .25s',pointerEvents:'none',whiteSpace:'nowrap'}}>{toast}</div>
+      <Toast message={toast} />
 
       <header style={{height:60,background:'var(--surface)',borderBottom:'1px solid var(--border2)',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 24px',position:'sticky',top:0,zIndex:100}}>
         <div style={{display:'flex',alignItems:'center',gap:10}}>
