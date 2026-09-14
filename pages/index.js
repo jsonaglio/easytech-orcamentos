@@ -5,6 +5,7 @@ import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
 import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
 import Header from '../components/Header'
+import ProductCard from '../components/builder/ProductCard'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
@@ -77,18 +78,9 @@ export default function Home() {
               </div>
             ):(
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:12,marginBottom:24}}>
-                {stepProds.map(p=>{const isSel=cart[STEPS[step].key]?.prodId===p.id,out=p.stock!==undefined&&p.stock<=0;return(
-                  <div key={p.id} onClick={()=>!out&&selectProd(p.id)} style={{background:isSel?'var(--green-dark)':'var(--surface)',border:`1px solid ${isSel?'var(--green)':'var(--border)'}`,borderRadius:'var(--radius-lg)',padding:14,cursor:out?'not-allowed':'pointer',opacity:out?.4:1,position:'relative',transition:'all .2s'}}>
-                    {isSel&&<div style={{position:'absolute',top:10,right:10,background:'var(--green)',color:'#000',borderRadius:'50%',width:20,height:20,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800}}>✓</div>}
-                    <CatIcon cat={p.cat} size={28} style={{display:'block',marginBottom:8}}/>
-                    {p.marca&&<div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,color:'var(--text3)',marginBottom:4}}>{p.marca}</div>}
-                    <div style={{fontSize:13,fontWeight:600,lineHeight:1.3,marginBottom:4}}>{p.nome}</div>
-                    {p.desc&&<div style={{fontSize:11,color:'var(--text3)',marginBottom:8,lineHeight:1.4}}>{p.desc}</div>}
-                    <div style={{fontFamily:'DM Mono,monospace',fontSize:13,fontWeight:600,color:'var(--green)'}}>{fmtBRL(p.preco)} <span style={{fontSize:10,color:'var(--text3)',fontWeight:400}}>à vista</span></div>
-                    <div style={{fontSize:10,color:'var(--text3)',marginTop:2}}>ou 12x de {fmtBRL((p.prazo||prazoPreco(p.preco))/12)}</div>
-                    {p.stock!==undefined&&<div style={{fontSize:10,marginTop:4,fontWeight:700,color:p.stock<=0?'var(--red)':p.stock<=3?'var(--amber)':'var(--text3)'}}>{p.stock<=0?'⚠️ Sem estoque':p.stock<=3?`⚡ ${p.stock} un.`:`✓ ${p.stock} un.`}</div>}
-                  </div>
-                )})}
+                {stepProds.map(p=>(
+                  <ProductCard key={p.id} product={p} selected={cart[STEPS[step].key]?.prodId===p.id} onSelect={selectProd} />
+                ))}
               </div>
             )}
             <div style={{border:'1px dashed var(--border2)',borderRadius:'var(--radius-lg)',padding:18,marginTop:4}}>
