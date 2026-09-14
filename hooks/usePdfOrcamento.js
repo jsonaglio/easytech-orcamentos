@@ -29,10 +29,13 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     fill('#1E1E1E');strk('#2A2A2A');doc.setLineWidth(1);doc.roundedRect(M,BOX_Y,W-2*M,BOX_H,5,5,'FD')
     let iy=BOX_Y+24
     cartItems.forEach((item,i)=>{
+      const qty=item.qty||1
+      const itemPreco=item.preco*qty
+      const itemPrazo=(item.prazo||prazoPreco(item.preco))*qty
       doc.setFont('helvetica','bold');doc.setFontSize(8);clr('#22C55E');txt(item.stepLabel.toUpperCase(),M+12,iy-10)
-      doc.setFont('helvetica','bold');doc.setFontSize(10);clr('#F0F0F0');txt(safe(item.nome)+(item.marca?' - '+safe(item.marca):''),M+12,iy)
-      const prazo=item.prazo||prazoPreco(item.preco);clr('#22C55E');doc.setFontSize(10)
-      const pStr=fmtBRL(item.preco);txt(pStr,W-M-12-doc.getTextWidth(pStr),iy)
+      doc.setFont('helvetica','bold');doc.setFontSize(10);clr('#F0F0F0');txt(safe(item.nome)+(item.marca?' - '+safe(item.marca):'')+(qty>1?` (x${qty})`:''),M+12,iy)
+      const prazo=itemPrazo;clr('#22C55E');doc.setFontSize(10)
+      const pStr=fmtBRL(itemPreco);txt(pStr,W-M-12-doc.getTextWidth(pStr),iy)
       clr('#A0A0A0');doc.setFont('helvetica','normal');doc.setFontSize(8);const iStr='12x '+fmtBRL(prazo/12);txt(iStr,W-M-12-doc.getTextWidth(iStr),iy+13)
       if(i<cartItems.length-1){fill('#2A2A2A');box(M+12,iy+20,W-2*M-24,0.5)};iy+=ITEM_ROW_H
     })

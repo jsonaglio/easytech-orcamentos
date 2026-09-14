@@ -22,7 +22,7 @@ export default function Home() {
 
   const { catalog, syncing, syncMsg, loadCatalog, form, setForm, addProduct, deleteProduct, editModal, setEditModal, editForm, setEditForm, openEdit, saveEdit } = useCatalog(showToast)
 
-  const { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, removeCart, cartItems, subtotal, desconto, total, totalPrazo, progPct, stepProds } = useCart(catalog, step, showToast)
+  const { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, changeQty, cartItems, subtotal, desconto, total, totalPrazo, progPct, stepProds } = useCart(catalog, step, showToast)
 
   const { exportPDF } = usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalPrazo, showToast })
 
@@ -78,7 +78,7 @@ export default function Home() {
             onDiscValChange={setDiscVal}
             cli={cli}
             onCliChange={(k,v)=>setCli(c=>({...c,[k]:v}))}
-            onRemoveItem={removeCart}
+            onChangeQty={changeQty}
             onGerarPdf={exportPDF}
           />
         </div>

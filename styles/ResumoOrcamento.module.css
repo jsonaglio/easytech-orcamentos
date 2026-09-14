@@ -12,8 +12,12 @@
 .itemAvulso { font-size: 10px; opacity: .5; }
 .itemPrices { text-align: right; flex-shrink: 0; }
 .itemPrice { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+.itemUnitPrice { font-size: 10px; color: var(--text3); }
 .itemInstallment { font-size: 10px; color: var(--amber); }
-.itemRemove { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 13px; padding: 2px; line-height: 1; }
+.qtyControls { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
+.qtyBtn { background: var(--surface3); border: 1px solid var(--border2); border-radius: 5px; color: var(--text); font-size: 12px; width: 22px; height: 22px; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.qtyBtnRemove { border-color: rgba(239,68,68,.3); color: var(--red); }
+.qtyValue { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); font-weight: 700; min-width: 16px; text-align: center; }
 .footer { border-top: 1px solid var(--border2); padding: 14px; flex-shrink: 0; }
 .discRow { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
 .discLabel { font-size: 11px; color: var(--text3); font-weight: 600; }

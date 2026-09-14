@@ -6,7 +6,7 @@ import styles from '../../styles/ResumoOrcamento.module.css'
 export default function ResumoOrcamento({
   cartItems, subtotal, desconto, total, totalPrazo,
   discPct, onDiscPctChange, discVal, onDiscValChange,
-  cli, onCliChange, onRemoveItem, onGerarPdf,
+  cli, onCliChange, onChangeQty, onGerarPdf,
 }) {
   return (
     <aside className={styles.panel}>
@@ -16,19 +16,26 @@ export default function ResumoOrcamento({
       </div>
       <div className={styles.list}>
         {!cartItems.length?<div className={styles.emptyList}>Selecione componentes para montar o orçamento.</div>
-        :cartItems.map(item=>(
+        :cartItems.map(item=>{
+          const qty = item.qty||1
+          return(
           <div key={item.cat} className={styles.item}>
             <div className={styles.itemInfo}>
               <div className={styles.itemCat}><CatIcon cat={item.cat} size={12}/>{item.stepLabel}</div>
               <div className={styles.itemName}>{item.nome}{item.avulso&&<em className={styles.itemAvulso}> avulso</em>}</div>
             </div>
             <div className={styles.itemPrices}>
-              <div className={styles.itemPrice}>{fmtBRL(item.preco)}</div>
-              <div className={styles.itemInstallment}>{fmtBRL((item.prazo||prazoPreco(item.preco))/12)}/x</div>
+              <div className={styles.itemPrice}>{fmtBRL(item.preco*qty)}</div>
+              {qty>1&&<div className={styles.itemUnitPrice}>{fmtBRL(item.preco)} × {qty}</div>}
+              <div className={styles.itemInstallment}>{fmtBRL((item.prazo||prazoPreco(item.preco))*qty/12)}/x</div>
             </div>
-            <button onClick={()=>onRemoveItem(item.cat)} className={styles.itemRemove}>✕</button>
+            <div className={styles.qtyControls}>
+              <button onClick={()=>onChangeQty(item.cat,1)} className={styles.qtyBtn}>+</button>
+              <span className={styles.qtyValue}>{qty}</span>
+              <button onClick={()=>onChangeQty(item.cat,-1)} className={`${styles.qtyBtn} ${qty<=1?styles.qtyBtnRemove:''}`}>{qty<=1?'✕':'−'}</button>
+            </div>
           </div>
-        ))}
+        )})}
       </div>
       <div className={styles.footer}>
         <div className={styles.discRow}>

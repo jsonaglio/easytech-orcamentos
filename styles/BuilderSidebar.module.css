@@ -17,4 +17,5 @@
 .stepLabelDone { color: var(--text); }
 .stepOpt { font-size: 9px; opacity: .4; }
 .stepProduct { font-size: 10px; color: var(--green); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.stepQty { margin-left: 4px; background: var(--green); color: #000; border-radius: 4px; padding: 0 4px; font-size: 9px; font-weight: 700; }
 .stepCheck { color: var(--green); font-size: 12px; }
