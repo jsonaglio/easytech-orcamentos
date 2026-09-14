@@ -6,44 +6,18 @@ import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
 import Header from '../components/Header'
 import { useCatalog } from '../hooks/useCatalog'
+import { useCart } from '../hooks/useCart'
 
 export default function Home() {
   const [tab, setTab] = useState('builder')
   const [toast, setToast] = useState('')
   const [step, setStep] = useState(0)
-  const [cart, setCart] = useState({})
-  const [search, setSearch] = useState('')
-  const [avNome, setAvNome] = useState('')
-  const [avPreco, setAvPreco] = useState('')
-  const [discPct, setDiscPct] = useState('')
-  const [discVal, setDiscVal] = useState('')
-  const [cli, setCli] = useState({ nome:'', tel:'', email:'', obs:'' })
 
   const showToast = useCallback((msg) => { setToast(msg); setTimeout(()=>setToast(''),2500) }, [])
 
   const { catalog, syncing, syncMsg, loadCatalog, form, setForm, addProduct, deleteProduct, editModal, setEditModal, editForm, setEditForm, openEdit, saveEdit } = useCatalog(showToast)
 
-  const selectProd = (prodId) => {
-    const s=STEPS[step]; const prod=catalog.find(p=>p.id===prodId); if (!prod) return
-    setCart(c=>{const nc={...c}; if(nc[s.key]?.prodId===prodId) delete nc[s.key]; else nc[s.key]={prodId,nome:prod.nome,preco:prod.preco,prazo:prod.prazo||prazoPreco(prod.preco),desc:prod.desc,marca:prod.marca,cat:s.key,avulso:false}; return nc}); setSearch('')
-  }
-
-  const addAvulso = () => {
-    if (!avNome.trim()||!avPreco) { showToast('⚠️ Preencha nome e valor'); return }
-    const preco=parseFloat(avPreco); const s=STEPS[step]
-    setCart(c=>({...c,[s.key]:{prodId:null,nome:avNome.trim(),preco,prazo:prazoPreco(preco),desc:'',marca:'',cat:s.label,avulso:true}})); setAvNome(''); setAvPreco(''); showToast(`✅ ${avNome} adicionado`)
-  }
-
-  const removeCart = (key) => setCart(c=>{const nc={...c};delete nc[key];return nc})
-  const cartItems = STEPS.filter(s=>cart[s.key]).map(s=>({...cart[s.key],stepLabel:s.label}))
-  const subtotal = cartItems.reduce((a,c)=>a+c.preco,0)
-  const subtotalPrazo = cartItems.reduce((a,c)=>a+(c.prazo||prazoPreco(c.preco)),0)
-  const desconto = Math.max(parseFloat(discVal)||0,subtotal*(parseFloat(discPct)||0)/100)
-  const total = Math.max(0,subtotal-desconto)
-  const totalPrazo = Math.max(0,subtotalPrazo-desconto*(1+TAXA_PRAZO))
-  const done = STEPS.filter(s=>cart[s.key]).length
-  const progPct = Math.round((done/STEPS.length)*100)
-  const stepProds = catalog.filter(p=>p.cat===STEPS[step].key&&(p.nome?.toLowerCase().includes(search.toLowerCase())||(p.marca||'').toLowerCase().includes(search.toLowerCase())||(p.desc||'').toLowerCase().includes(search.toLowerCase())))
+  const { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, removeCart, cartItems, subtotal, desconto, total, totalPrazo, progPct, stepProds } = useCart(catalog, step, showToast)
 
   const exportPDF = async () => {
     if (!cartItems.length) { showToast('Adicione itens ao orcamento'); return }
