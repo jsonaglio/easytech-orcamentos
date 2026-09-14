@@ -6,6 +6,7 @@ import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
 import Header from '../components/Header'
 import ProductCard from '../components/builder/ProductCard'
+import ItemAvulsoForm from '../components/builder/ItemAvulsoForm'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
@@ -83,14 +84,7 @@ export default function Home() {
                 ))}
               </div>
             )}
-            <div style={{border:'1px dashed var(--border2)',borderRadius:'var(--radius-lg)',padding:18,marginTop:4}}>
-              <div style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:.6,color:'var(--text3)',marginBottom:12}}>✏️ Item fora do catálogo</div>
-              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
-                <div><label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>Descrição</label><input value={avNome} onChange={e=>setAvNome(e.target.value)} placeholder="Nome do produto" style={inpStyle}/></div>
-                <div><label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>Valor à vista (R$)</label><input type="number" value={avPreco} onChange={e=>setAvPreco(e.target.value)} placeholder="0,00" style={inpStyle}/></div>
-              </div>
-              <button onClick={addAvulso} style={{background:'transparent',border:'1px solid var(--border2)',borderRadius:'var(--radius)',color:'var(--text2)',fontSize:13,fontWeight:600,padding:'9px 18px',cursor:'pointer'}}>➕ Adicionar avulso</button>
-            </div>
+            <ItemAvulsoForm nome={avNome} preco={avPreco} onNomeChange={setAvNome} onPrecoChange={setAvPreco} onAdd={addAvulso} />
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
               <button onClick={()=>{if(step>0){setStep(s=>s-1);setSearch('')}}} disabled={step===0} style={{padding:'9px 18px',border:'1px solid var(--border2)',borderRadius:'var(--radius)',background:'transparent',color:'var(--text2)',fontSize:13,fontWeight:600,cursor:step===0?'not-allowed':'pointer',opacity:step===0?.3:1}}>← Anterior</button>
               <span style={{fontSize:12,color:'var(--text3)'}}>{STEPS[step].required?'⚠️ Obrigatório':'Opcional — pode pular'}</span>
