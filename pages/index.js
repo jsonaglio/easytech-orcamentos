@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { useState, useCallback } from 'react'
-import { STEPS, CATEGORIES } from '../lib/constants'
+import { STEPS } from '../lib/constants'
 import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
 import CatIcon from '../components/CatIcon'
 import Toast from '../components/Toast'
@@ -8,6 +8,7 @@ import Header from '../components/Header'
 import BuilderSidebar from '../components/builder/BuilderSidebar'
 import BuilderStep from '../components/builder/BuilderStep'
 import ResumoOrcamento from '../components/orcamento/ResumoOrcamento'
+import ProductForm from '../components/catalog/ProductForm'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
@@ -25,7 +26,6 @@ export default function Home() {
 
   const { exportPDF } = usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalPrazo, showToast })
 
-  const inpStyle={width:'100%',padding:'9px 12px',background:'var(--surface2)',border:'1px solid var(--border2)',borderRadius:'var(--radius)',fontSize:13,color:'var(--text)',outline:'none'}
   const btnGreen={background:'var(--green)',border:'none',borderRadius:'var(--radius)',color:'#000',fontSize:13,fontWeight:700,padding:'10px',cursor:'pointer'}
 
   return (
@@ -92,28 +92,7 @@ export default function Home() {
               <span style={{fontSize:13,fontWeight:700}}>Cadastrar Produto</span>
             </div>
             <div style={{padding:20}}>
-              <div style={{marginBottom:13}}>
-                <label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>Categoria</label>
-                <select value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))} style={inpStyle}>
-                  {Object.entries(CATEGORIES).map(([grp,cats])=>(<optgroup key={grp} label={grp}>{cats.map(c=><option key={c} value={c}>{c}</option>)}</optgroup>))}
-                </select>
-              </div>
-              <div style={{marginBottom:13}}>
-                <label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>Nome *</label>
-                <input value={form.nome} onChange={e=>setForm(f=>({...f,nome:e.target.value}))} placeholder="Ex: RTX 5060 8GB" style={inpStyle}/>
-              </div>
-              {[['marca','Marca','Ex: NVIDIA, ASUS…'],['desc','Especificações','Ex: 8GB GDDR7…']].map(([k,lbl,ph])=>(
-                <div key={k} style={{marginBottom:13}}>
-                  <label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>{lbl}</label>
-                  <input value={form[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} placeholder={ph} style={inpStyle}/>
-                </div>
-              ))}
-              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:13}}>
-                {[['stock','Estoque','1'],['custo','Custo (R$)','0,00'],['preco','À Vista (R$) *','0,00']].map(([k,lbl,ph])=>(
-                  <div key={k}><label style={{display:'block',fontSize:10,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.4,marginBottom:5}}>{lbl}</label><input type="number" value={form[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} placeholder={ph} style={{...inpStyle,padding:'9px 10px'}}/></div>
-                ))}
-              </div>
-              {form.preco&&<div style={{fontSize:11,color:'var(--green)',marginBottom:12,padding:'8px 12px',background:'var(--green-dark)',borderRadius:7}}>À vista: <strong>{fmtBRL(parseFloat(form.preco)||0)}</strong> · 12x de <strong>{fmtBRL(prazoPreco(parseFloat(form.preco)||0)/12)}</strong> (+10%)</div>}
+              <ProductForm values={form} onChange={(k,v)=>setForm(f=>({...f,[k]:v}))} />
               <button onClick={addProduct} style={{...btnGreen,width:'100%'}}>➕ Adicionar ao Catálogo</button>
             </div>
           </div>
@@ -171,24 +150,7 @@ export default function Home() {
           <div style={{background:'var(--surface)',border:'1px solid var(--border2)',borderRadius:16,padding:28,width:520,maxWidth:'95vw',maxHeight:'90vh',overflowY:'auto'}}>
             <div style={{fontWeight:800,fontSize:16,marginBottom:4}}>✏️ Editar Produto</div>
             <div style={{fontSize:12,color:'var(--text2)',marginBottom:20}}>{editModal.nome}</div>
-            <div style={{marginBottom:13}}>
-              <label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>Categoria</label>
-              <select value={editForm.cat} onChange={e=>setEditForm(f=>({...f,cat:e.target.value}))} style={inpStyle}>
-                {Object.entries(CATEGORIES).map(([grp,cats])=>(<optgroup key={grp} label={grp}>{cats.map(c=><option key={c} value={c}>{c}</option>)}</optgroup>))}
-              </select>
-            </div>
-            {[['nome','Nome *'],['marca','Marca'],['desc','Especificações']].map(([k,lbl])=>(
-              <div key={k} style={{marginBottom:13}}>
-                <label style={{display:'block',fontSize:11,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:5}}>{lbl}</label>
-                <input value={editForm[k]} onChange={e=>setEditForm(f=>({...f,[k]:e.target.value}))} style={inpStyle}/>
-              </div>
-            ))}
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:13}}>
-              {[['stock','Estoque'],['custo','Custo (R$)'],['preco','À Vista (R$) *']].map(([k,lbl])=>(
-                <div key={k}><label style={{display:'block',fontSize:10,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:.4,marginBottom:5}}>{lbl}</label><input type="number" value={editForm[k]} onChange={e=>setEditForm(f=>({...f,[k]:e.target.value}))} style={{...inpStyle,padding:'9px 10px'}}/></div>
-              ))}
-            </div>
-            {editForm.preco&&<div style={{fontSize:11,color:'var(--green)',marginBottom:16,padding:'8px 12px',background:'var(--green-dark)',borderRadius:7}}>À vista: <strong>{fmtBRL(parseFloat(editForm.preco)||0)}</strong> · 12x de <strong>{fmtBRL(prazoPreco(parseFloat(editForm.preco)||0)/12)}</strong> (+10%)</div>}
+            <ProductForm values={editForm} onChange={(k,v)=>setEditForm(f=>({...f,[k]:v}))} />
             <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
               <button onClick={()=>setEditModal(null)} style={{padding:'9px 20px',border:'1px solid var(--border2)',borderRadius:'var(--radius)',background:'transparent',color:'var(--text2)',fontSize:13,fontWeight:600,cursor:'pointer'}}>Cancelar</button>
               <button onClick={saveEdit} style={{...btnGreen,padding:'9px 20px'}}>💾 Salvar alterações</button>
