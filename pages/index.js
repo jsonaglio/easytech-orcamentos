@@ -1,12 +1,7 @@
 import Head from 'next/head'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { STEPS, CATEGORIES } from '../lib/constants'
-
-const TAXA_PRAZO = 0.10
-const prazoPreco = (v) => Number(v) * (1 + TAXA_PRAZO)
-const fmtBRL = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const fmtDate = (d) => d.toLocaleDateString('pt-BR')
-const pad = (n) => String(n).padStart(2, '0')
+import { TAXA_PRAZO, prazoPreco, fmtBRL, fmtDate, pad } from '../lib/format'
 
 const CAT_ICON_B64 = {
   motherboard: '/icons/motherboard.svg', cpu: '/icons/cpu.svg',
