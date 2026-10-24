@@ -5,7 +5,7 @@ import styles from '../../styles/BuilderStep.module.css'
 
 export default function BuilderStep({
   stepIndex, stepsLength, stepMeta, search, onSearchChange,
-  products, selectedProdId, onSelectProduct, onGoToCatalog,
+  products, selectedProdIds, onSelectProduct, onGoToCatalog,
   avNome, avPreco, onAvNomeChange, onAvPrecoChange, onAddAvulso,
   onPrev, onNext, onFinish,
 }) {
@@ -29,7 +29,7 @@ export default function BuilderStep({
       ):(
         <div className={styles.grid}>
           {products.map(p=>(
-            <ProductCard key={p.id} product={p} selected={selectedProdId===p.id} onSelect={onSelectProduct} />
+            <ProductCard key={p.id} product={p} selected={selectedProdIds.includes(p.id)} onSelect={onSelectProduct} />
           ))}
         </div>
       )}

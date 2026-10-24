@@ -19,7 +19,7 @@ export default function ResumoOrcamento({
         :cartItems.map(item=>{
           const qty = item.qty||1
           return(
-          <div key={item.cat} className={styles.item}>
+          <div key={item.uid} className={styles.item}>
             <div className={styles.itemInfo}>
               <div className={styles.itemCat}><CatIcon cat={item.cat} size={12}/>{item.stepLabel}</div>
               <div className={styles.itemName}>{item.nome}{item.avulso&&<em className={styles.itemAvulso}> avulso</em>}</div>
@@ -30,9 +30,9 @@ export default function ResumoOrcamento({
               <div className={styles.itemInstallment}>{fmtBRL((item.prazo||prazoPreco(item.preco))*qty/12)}/x</div>
             </div>
             <div className={styles.qtyControls}>
-              <button onClick={()=>onChangeQty(item.cat,1)} className={styles.qtyBtn}>+</button>
+              <button onClick={()=>onChangeQty(item.uid,1)} className={styles.qtyBtn}>+</button>
               <span className={styles.qtyValue}>{qty}</span>
-              <button onClick={()=>onChangeQty(item.cat,-1)} className={`${styles.qtyBtn} ${qty<=1?styles.qtyBtnRemove:''}`}>{qty<=1?'✕':'−'}</button>
+              <button onClick={()=>onChangeQty(item.uid,-1)} className={`${styles.qtyBtn} ${qty<=1?styles.qtyBtnRemove:''}`}>{qty<=1?'✕':'−'}</button>
             </div>
           </div>
         )})}

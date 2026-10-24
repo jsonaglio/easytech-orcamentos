@@ -20,45 +20,84 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     const txt=(t,x,y)=>doc.text(String(t),x,y)
     const safe=(s)=>(s||'').replace(/[^\x00-\x7E\xC0-\xFF]/g,'').trim()
     let logoB64=null; try{const res=await fetch('/logo.png');const blob=await res.blob();logoB64=await new Promise(r=>{const rd=new FileReader();rd.onload=e=>r(e.target.result);rd.readAsDataURL(blob)})}catch{}
+    const FTR_H=72,FTR_Y=H-FTR_H,LIM=FTR_Y-14
+    const newPage=()=>{doc.addPage();fill(P.bg);box(0,0,W,H)}
+    const right=(t,x,y)=>txt(t,x-doc.getTextWidth(String(t)),y)
+    const wrap=(t,w)=>t?doc.splitTextToSize(String(t),w):[]
     fill(P.bg);box(0,0,W,H)
     const HDR_H=110;fill(P.hdr);box(0,0,W,HDR_H);fill(P.acc);box(0,HDR_H-3,W,3)
     if(logoB64)doc.addImage(logoB64,'PNG',M,14,82,82)
     doc.setFont('helvetica','bold');doc.setFontSize(30);clr(P.acct);let cx=M+100
     for(const ch of 'EASYTECH'){txt(ch,cx,62);cx+=doc.getTextWidth(ch)+3}
     doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.lbl);txt('S T O R E',M+100,78)
-    const nowDate=new Date();doc.setFontSize(9);clr(P.sub);txt(fmtDate(nowDate),W-M-doc.getTextWidth(fmtDate(nowDate)),22)
+    const nowDate=new Date();doc.setFontSize(9);clr(P.sub);right(fmtDate(nowDate),W-M,22)
     const CLI_Y=HDR_H+4,CLI_H=64;fill(P.cli);box(0,CLI_Y,W,CLI_H);fill(P.line);box(0,CLI_Y,W,1);box(0,CLI_Y+CLI_H-1,W,1)
-    doc.setFont('helvetica','normal');doc.setFontSize(7.5);clr(P.lbl);txt('CLIENTE',M,CLI_Y+18);txt('TELEFONE',W/2,CLI_Y+18)
-    doc.setFont('helvetica','bold');doc.setFontSize(13);clr(P.txt);txt(safe(cli.nome)||'CLIENTE',M,CLI_Y+42);txt(safe(cli.tel)||'-',W/2,CLI_Y+42)
-    const LBL_Y=CLI_Y+CLI_H+22;doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.acct);txt('DESCRICAO DO PRODUTO',M,LBL_Y);fill(P.acc);box(M,LBL_Y+4,162,1.5)
-    const ITEM_ROW_H=36,BOX_H=16+cartItems.length*ITEM_ROW_H+10,BOX_Y=LBL_Y+12
-    fill(P.box);strk(P.line);doc.setLineWidth(1);doc.roundedRect(M,BOX_Y,W-2*M,BOX_H,5,5,'FD')
-    let iy=BOX_Y+24
-    cartItems.forEach((item,i)=>{
+    const email=safe(cli.email),telX=email?W*0.45:W/2,emX=W*0.68
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);clr(P.lbl);txt('CLIENTE',M,CLI_Y+18);txt('TELEFONE',telX,CLI_Y+18);if(email)txt('E-MAIL',emX,CLI_Y+18)
+    doc.setFont('helvetica','bold');doc.setFontSize(13);clr(P.txt);txt(wrap(safe(cli.nome)||'CLIENTE',telX-M-12)[0],M,CLI_Y+42);txt(safe(cli.tel)||'-',telX,CLI_Y+42)
+    if(email){doc.setFontSize(9.5);txt(wrap(email,W-M-emX)[0],emX,CLI_Y+42)}
+    const LBL_Y=CLI_Y+CLI_H+22;doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.acct);txt('DESCRIÇÃO DO PRODUTO',M,LBL_Y);fill(P.acc);box(M,LBL_Y+4,162,1.5)
+
+    // Mede cada item (nome pode quebrar em varias linhas) para decidir onde cabe e onde comeca a proxima pagina.
+    const NAME_W=W-2*M-24-110
+    const rows=cartItems.map(item=>{
       const qty=item.qty||1
-      const itemPreco=item.preco*qty
-      const itemPrazo=(item.prazo||prazoPreco(item.preco))*qty
-      doc.setFont('helvetica','bold');doc.setFontSize(8);clr(P.acct);txt(item.stepLabel.toUpperCase(),M+12,iy-10)
-      doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.txt);txt(safe(item.nome)+(item.marca?' - '+safe(item.marca):'')+(qty>1?` (x${qty})`:''),M+12,iy)
-      const prazo=itemPrazo;clr(P.acct);doc.setFontSize(10)
-      const pStr=fmtBRL(itemPreco);txt(pStr,W-M-12-doc.getTextWidth(pStr),iy)
-      clr(P.sub);doc.setFont('helvetica','normal');doc.setFontSize(8);const iStr='12x '+fmtBRL(prazo/12);txt(iStr,W-M-12-doc.getTextWidth(iStr),iy+13)
-      if(i<cartItems.length-1){fill(P.line);box(M+12,iy+20,W-2*M-24,0.5)};iy+=ITEM_ROW_H
+      const nome=safe(item.nome)+(item.marca?' - '+safe(item.marca):'')+(qty>1?` (x${qty})`:'')
+      doc.setFont('helvetica','bold');doc.setFontSize(10)
+      const nl=wrap(nome,NAME_W)
+      doc.setFont('helvetica','normal');doc.setFontSize(8)
+      const dl=wrap(safe(item.desc),NAME_W).slice(0,2)
+      return{item,qty,nl,dl,h:20+nl.length*12+dl.length*10+12}
     })
-    let totY=BOX_Y+BOX_H+16
-    if(desconto>0){doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);txt('Subtotal',M,totY);txt(fmtBRL(subtotal),W-M-doc.getTextWidth(fmtBRL(subtotal)),totY);totY+=16;clr(P.acct);txt('Desconto',M,totY);const dStr='- '+fmtBRL(desconto);txt(dStr,W-M-doc.getTextWidth(dStr),totY);totY+=16}
-    doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);const instTotal='ou 12x de '+fmtBRL(totalPrazo/12)+' no cartao de credito (total '+fmtBRL(totalPrazo)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+14)
-    if(cli.obs){clr(P.lbl);doc.setFontSize(8);txt('Obs: '+safe(cli.obs),M,totY+28)}
-    const VAL_Y=totY+24,VAL_H=54;fill(P.acc);rbox(M,VAL_Y,W-2*M,VAL_H,27)
-    doc.setFont('helvetica','bold');doc.setFontSize(11);clr(P.pill);txt('VALOR A VISTA',M+26,VAL_Y+VAL_H/2+4);doc.setFontSize(18);const vs=fmtBRL(total);txt(vs,W-M-doc.getTextWidth(vs)-26,VAL_Y+VAL_H/2+6)
-    const FTR_H=72,FTR_Y=H-FTR_H;fill(P.hdr);box(0,FTR_Y,W,FTR_H);fill(P.acc);box(0,FTR_Y,W,2)
-    if(logoB64)doc.addImage(logoB64,'PNG',M,FTR_Y+12,44,44)
-    doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.txt);txt('EASYTECH STORE',M+54,FTR_Y+26)
-    doc.setFontSize(8);clr(P.acct);txt('INSTAGRAM: @EASYTECHSTORERS',M+54,FTR_Y+38);txt('WHATSAPP: (54) 99137-0566',M+54,FTR_Y+49);txt('WWW.EASYTECHSTORE.COM.BR',M+54,FTR_Y+60)
+    let boxY=LBL_Y+12,y=boxY,i=0
+    while(i<rows.length){
+      const chunk=[];let hsum=14
+      while(i<rows.length&&(chunk.length===0||boxY+hsum+rows[i].h+10<=LIM)){chunk.push(rows[i]);hsum+=rows[i].h;i++}
+      fill(P.box);strk(P.line);doc.setLineWidth(1);doc.roundedRect(M,boxY,W-2*M,hsum+4,5,5,'FD')
+      let iy=boxY+14
+      chunk.forEach((r,k)=>{
+        const{item,qty,nl,dl}=r
+        const itemPreco=item.preco*qty,itemPrazo=(item.prazo||prazoPreco(item.preco))*qty
+        doc.setFont('helvetica','bold');doc.setFontSize(8);clr(P.acct);txt(item.stepLabel.toUpperCase(),M+12,iy+4)
+        doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.txt);nl.forEach((l,n)=>txt(l,M+12,iy+18+n*12))
+        doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.sub);dl.forEach((l,n)=>txt(l,M+12,iy+18+nl.length*12+n*10-2))
+        doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.acct);right(fmtBRL(itemPreco),W-M-12,iy+18)
+        clr(P.sub);doc.setFont('helvetica','normal');doc.setFontSize(8);right('12x '+fmtBRL(itemPrazo/12),W-M-12,iy+31)
+        if(k<chunk.length-1){fill(P.line);box(M+12,iy+r.h-6,W-2*M-24,0.5)}
+        iy+=r.h
+      })
+      y=boxY+hsum+4
+      if(i<rows.length){newPage();doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.acct);txt('EASYTECH STORE - ORÇAMENTO (continuação)',M,34);boxY=48}
+    }
+
+    // Totais, observacoes e pill de valor: se nao couberem, vao para uma pagina nova.
+    const obsL=cli.obs?wrap(safe(cli.obs),W-2*M):[]
+    const need=16+(desconto>0?32:0)+20+(obsL.length?18+obsL.length*11:0)+10+54
+    if(y+need>LIM){newPage();y=30}
+    let totY=y+16
+    if(desconto>0){doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);txt('Subtotal',M,totY);right(fmtBRL(subtotal),W-M,totY);totY+=16;clr(P.acct);txt('Desconto',M,totY);right('- '+fmtBRL(desconto),W-M,totY);totY+=16}
+    doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);const instTotal='ou 12x de '+fmtBRL(totalPrazo/12)+' no cartão de crédito (total '+fmtBRL(totalPrazo)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+4)
+    totY+=16
+    if(obsL.length){
+      doc.setFont('helvetica','bold');doc.setFontSize(8);clr(P.acct);txt('OBSERVAÇÕES',M,totY+8)
+      doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.txt);obsL.forEach((l,n)=>txt(l,M,totY+21+n*11))
+      totY+=18+obsL.length*11
+    }
+    const VAL_Y=totY+10,VAL_H=54;fill(P.acc);rbox(M,VAL_Y,W-2*M,VAL_H,27)
+    doc.setFont('helvetica','bold');doc.setFontSize(11);clr(P.pill);txt('VALOR A VISTA',M+26,VAL_Y+VAL_H/2+4);doc.setFontSize(18);right(fmtBRL(total),W-M-26,VAL_Y+VAL_H/2+6)
+
+    // Rodape em todas as paginas
     const validDate=new Date(nowDate);validDate.setDate(validDate.getDate()+7)
-    doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.sub);const vLabel='VALIDADE DO ORCAMENTO: '+fmtDate(validDate);txt(vLabel,W-M-doc.getTextWidth(vLabel),FTR_Y+36)
     const numOrcPDF='ORC-'+nowDate.getFullYear()+pad(nowDate.getMonth()+1)+pad(nowDate.getDate())+'-'+String(Math.floor(Math.random()*1000)).padStart(3,'0')
-    clr(P.lbl);doc.setFontSize(7);txt(numOrcPDF,W-M-doc.getTextWidth(numOrcPDF),FTR_Y+48)
+    const nPages=doc.getNumberOfPages()
+    for(let pg=1;pg<=nPages;pg++){
+      doc.setPage(pg);fill(P.hdr);box(0,FTR_Y,W,FTR_H);fill(P.acc);box(0,FTR_Y,W,2)
+      if(logoB64)doc.addImage(logoB64,'PNG',M,FTR_Y+12,44,44)
+      doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.txt);txt('EASYTECH STORE',M+54,FTR_Y+26)
+      doc.setFontSize(8);clr(P.acct);txt('INSTAGRAM: @EASYTECHSTORERS',M+54,FTR_Y+38);txt('WHATSAPP: (54) 99137-0566',M+54,FTR_Y+49);txt('WWW.EASYTECHSTORE.COM.BR',M+54,FTR_Y+60)
+      doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.sub);right('VALIDADE DO ORÇAMENTO: '+fmtDate(validDate),W-M,FTR_Y+36)
+      clr(P.lbl);doc.setFontSize(7);right(numOrcPDF+(nPages>1?'  -  PAG. '+pg+'/'+nPages:''),W-M,FTR_Y+48)
+    }
     doc.save('Orcamento_EasyTech_'+(tema==='claro'?'impressao_':'')+(cli.nome?cli.nome.replace(/\s+/g,'_'):'cliente')+'.pdf');showToast('PDF gerado!')
   }
 

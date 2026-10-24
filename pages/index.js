@@ -56,7 +56,7 @@ export default function Home() {
             search={search}
             onSearchChange={setSearch}
             products={stepProds}
-            selectedProdId={cart[STEPS[step].key]?.prodId}
+            selectedProdIds={cart.filter(i=>i.cat===STEPS[step].key).map(i=>i.prodId)}
             onSelectProduct={selectProd}
             onGoToCatalog={()=>setTab('catalog')}
             avNome={avNome}
