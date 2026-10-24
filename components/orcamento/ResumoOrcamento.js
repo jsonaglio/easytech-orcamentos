@@ -6,7 +6,7 @@ import styles from '../../styles/ResumoOrcamento.module.css'
 export default function ResumoOrcamento({
   cartItems, subtotal, desconto, total, totalPrazo,
   discPct, onDiscPctChange, discVal, onDiscValChange,
-  cli, onCliChange, onChangeQty, onGerarPdf,
+  cli, onCliChange, onChangeQty, onGerarPdf, pdfTema, onPdfTemaChange,
 }) {
   return (
     <aside className={styles.panel}>
@@ -55,6 +55,11 @@ export default function ResumoOrcamento({
             <input key={k} placeholder={ph} value={cli[k]} onChange={e=>onCliChange(k,e.target.value)} className={styles.cliInput}/>
           ))}
           <textarea placeholder="📝 Observações…" value={cli.obs} onChange={e=>onCliChange('obs',e.target.value)} className={styles.cliTextarea}/>
+        </div>
+        <div className={styles.temaRow} role="group" aria-label="Cor do PDF">
+          <span className={styles.temaLabel}>Cor do PDF</span>
+          <button type="button" aria-pressed={pdfTema==='escuro'} onClick={()=>onPdfTemaChange('escuro')} className={`${styles.temaBtn} ${pdfTema==='escuro'?styles.temaBtnOn:''}`}>🌙 Escuro <small>WhatsApp</small></button>
+          <button type="button" aria-pressed={pdfTema==='claro'} onClick={()=>onPdfTemaChange('claro')} className={`${styles.temaBtn} ${pdfTema==='claro'?styles.temaBtnOn:''}`}>☀️ Claro <small>Impressão</small></button>
         </div>
         <button onClick={onGerarPdf} className={styles.pdfBtn}>📄 Gerar PDF</button>
         <div className={styles.validity}>Validade: 7 dias</div>

@@ -2,35 +2,42 @@
 .head { padding: 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .headTitle { font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
 .headCount { font-size: 12px; font-weight: 500; color: var(--text3); }
-.headSub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.headSub { font-size: 12px; color: var(--text3); margin-top: 2px; }
 .list { flex: 1; overflow-y: auto; }
 .emptyList { padding: 40px 16px; text-align: center; color: var(--text3); font-size: 13px; }
 .item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border); }
 .itemInfo { flex: 1; min-width: 0; }
-.itemCat { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--green); margin-bottom: 1px; display: flex; align-items: center; gap: 4px; }
-.itemName { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.itemCat { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--green); margin-bottom: 1px; display: flex; align-items: center; gap: 4px; }
+.itemName { font-size: 13px; font-weight: 600; line-height: 1.3; }
 .itemAvulso { font-size: 10px; opacity: .5; }
 .itemPrices { text-align: right; flex-shrink: 0; }
-.itemPrice { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
-.itemUnitPrice { font-size: 10px; color: var(--text3); }
-.itemInstallment { font-size: 10px; color: var(--amber); }
+.itemPrice { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600; color: var(--text); }
+.itemUnitPrice { font-size: 11px; color: var(--text3); }
+.itemInstallment { font-size: 11px; color: var(--amber); }
 .qtyControls { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
-.qtyBtn { background: var(--surface3); border: 1px solid var(--border2); border-radius: 5px; color: var(--text); font-size: 12px; width: 22px; height: 22px; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.qtyBtn { background: var(--surface3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13px; width: 28px; height: 28px; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .qtyBtnRemove { border-color: rgba(239,68,68,.3); color: var(--red); }
 .qtyValue { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); font-weight: 700; min-width: 16px; text-align: center; }
 .footer { border-top: 1px solid var(--border2); padding: 14px; flex-shrink: 0; }
 .discRow { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
-.discLabel { font-size: 11px; color: var(--text3); font-weight: 600; }
+.discLabel { font-size: 12px; color: var(--text3); font-weight: 600; }
 .discInputPct { width: 60px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 5px 8px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); outline: none; }
 .discInputVal { width: 70px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 5px 8px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); outline: none; }
-.totalsRow { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.totalsRow { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin-bottom: 4px; }
 .totalsRow span:last-child { font-family: 'DM Mono', monospace; }
 .discountRow { color: var(--green); }
-.grandRow { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.grandRow { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .grandRow span:last-child { font-family: 'DM Mono', monospace; color: var(--green); }
-.installmentNote { font-size: 11px; color: var(--amber); text-align: right; margin-top: 4px; font-style: italic; }
+.installmentNote { font-size: 12px; color: var(--amber); text-align: right; margin-top: 4px; font-style: italic; }
 .cliFields { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
-.cliInput { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 7px 10px; font-size: 12px; color: var(--text); outline: none; }
-.cliTextarea { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 7px 10px; font-size: 12px; color: var(--text); outline: none; resize: vertical; min-height: 48px; }
-.pdfBtn { background: var(--green); border: none; border-radius: var(--radius); color: #000; font-size: 13px; font-weight: 700; padding: 10px; cursor: pointer; width: 100%; }
-.validity { font-size: 10px; color: var(--text3); text-align: center; margin-top: 6px; }
+.cliInput { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 8px 10px; font-size: 13px; color: var(--text); outline: none; }
+.cliTextarea { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; padding: 8px 10px; font-size: 13px; color: var(--text); outline: none; resize: vertical; min-height: 48px; }
+.pdfBtn { background: var(--green); border: none; border-radius: var(--radius); color: #000; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; width: 100%; }
+.validity { font-size: 11px; color: var(--text3); text-align: center; margin-top: 6px; }
+
+.temaRow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.temaLabel { font-size: 12px; color: var(--text3); font-weight: 600; margin-right: 2px; }
+.temaBtn { flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text2); font-size: 12px; font-weight: 600; padding: 6px 4px; cursor: pointer; line-height: 1.2; }
+.temaBtn small { display: block; font-size: 10px; font-weight: 500; color: var(--text3); }
+.temaBtnOn { border-color: var(--green); background: var(--green-dark); color: var(--text); }
+.temaBtnOn small { color: var(--green); }
