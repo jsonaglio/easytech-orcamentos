@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/preco.test.js tests/validate.test.js"
   },
   "dependencies": {
-    "@vercel/kv": "^2.0.0",
+    "@upstash/redis": "^1.41.1",
     "next": "^14.2.35",
     "react": "^18",
     "react-dom": "^18"
