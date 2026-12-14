@@ -1,8 +1,5 @@
 .header { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border2); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 100; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.logo { height: 36px; object-fit: contain; }
-.brandName { font-weight: 800; font-size: 16px; }
-.brandAccent { color: var(--green); }
 .tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
 .tab { padding: 6px 18px; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; background: transparent; color: var(--text2); }
 .tabActive { background: var(--surface2); color: var(--green); }

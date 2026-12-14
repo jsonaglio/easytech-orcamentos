@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Head from 'next/head'
+import Logo from './Logo'
 
 export default function Login({ onEntrar }) {
   const [senha, setSenha] = useState('')
@@ -31,7 +32,8 @@ export default function Login({ onEntrar }) {
       <Head><title>Easy Tech — Entrar</title></Head>
       <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0d0d0d', color: '#f0f0f0', fontFamily: 'sans-serif', padding: 24 }}>
         <form onSubmit={enviar} style={{ width: '100%', maxWidth: 320, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h1 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Easy Tech · Orçamentos</h1>
+          <Logo altura={44} style={{ color: '#54C72C' }} />
+          <h1 style={{ fontSize: 15, fontWeight: 600, margin: 0, color: '#b8b8b8' }}>Orçamentos</h1>
           <label htmlFor="senha" style={{ fontSize: 13, color: '#b8b8b8' }}>Senha da equipe</label>
           <input
             id="senha"
