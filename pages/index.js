@@ -53,6 +53,7 @@ function Painel({ onSair }) {
         <title>Easy Tech — Monte seu PC</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
         <style>{`*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--surface3:#272727;--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);--green:#22c55e;--green-dim:#16a34a;--green-glow:rgba(34,197,94,.18);--green-dark:#052e16;--text:#f0f0f0;--text2:#b8b8b8;--text3:#8c8c8c;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--radius:10px;--radius-lg:14px}body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}input,select,textarea,button{font-family:'Montserrat',sans-serif}::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}`}</style>
       </Head>
