@@ -1,10 +1,11 @@
 // components/orcamento/ResumoOrcamento.js
 import CatIcon from '../CatIcon'
-import { fmtBRL, prazoPreco } from '../../lib/format'
+import { fmtBRL } from '../../lib/format'
+import { parcela12x, PARCELAS } from '../../lib/preco'
 import styles from '../../styles/ResumoOrcamento.module.css'
 
 export default function ResumoOrcamento({
-  cartItems, subtotal, desconto, total, totalPrazo,
+  cartItems, subtotal, desconto, total, totalCartao,
   discPct, onDiscPctChange, discVal, onDiscValChange,
   cli, onCliChange, onChangeQty, onGerarPdf, pdfTema, onPdfTemaChange,
 }) {
@@ -27,7 +28,7 @@ export default function ResumoOrcamento({
             <div className={styles.itemPrices}>
               <div className={styles.itemPrice}>{fmtBRL(item.preco*qty)}</div>
               {qty>1&&<div className={styles.itemUnitPrice}>{fmtBRL(item.preco)} × {qty}</div>}
-              <div className={styles.itemInstallment}>{fmtBRL((item.prazo||prazoPreco(item.preco))*qty/12)}/x</div>
+              <div className={styles.itemInstallment}>{fmtBRL(parcela12x(item.preco*qty))}/x</div>
             </div>
             <div className={styles.qtyControls}>
               <button onClick={()=>onChangeQty(item.uid,1)} className={styles.qtyBtn}>+</button>
@@ -48,7 +49,7 @@ export default function ResumoOrcamento({
           <div className={styles.totalsRow}><span>Subtotal</span><span>{fmtBRL(subtotal)}</span></div>
           {desconto>0&&<div className={`${styles.totalsRow} ${styles.discountRow}`}><span>Desconto</span><span>− {fmtBRL(desconto)}</span></div>}
           <div className={styles.grandRow}><span>Total à vista</span><span>{fmtBRL(total)}</span></div>
-          <div className={styles.installmentNote}>ou 12x de {fmtBRL(totalPrazo/12)} no cartão de crédito (total {fmtBRL(totalPrazo)})</div>
+          <div className={styles.installmentNote}>ou {PARCELAS}x de {fmtBRL(totalCartao/PARCELAS)} no cartão de crédito (total {fmtBRL(totalCartao)})</div>
         </>}
         <div className={styles.cliFields}>
           {[['nome','👤 Nome do cliente'],['tel','📱 WhatsApp'],['email','✉️ E-mail']].map(([k,ph])=>(

@@ -1,5 +1,6 @@
 import CatIcon from '../CatIcon'
-import { fmtBRL, prazoPreco } from '../../lib/format'
+import { fmtBRL } from '../../lib/format'
+import { parcela12x } from '../../lib/preco'
 import styles from '../../styles/ProductCard.module.css'
 
 export default function ProductCard({ product, selected, onSelect }) {
@@ -13,7 +14,7 @@ export default function ProductCard({ product, selected, onSelect }) {
       <div className={styles.name}>{product.nome}</div>
       {product.desc&&<div className={styles.desc}>{product.desc}</div>}
       <div className={styles.price}>{fmtBRL(product.preco)} <span className={styles.priceLabel}>à vista</span></div>
-      <div className={styles.installment}>ou 12x de {fmtBRL((product.prazo||prazoPreco(product.preco))/12)}</div>
+      <div className={styles.installment}>ou 12x de {fmtBRL(parcela12x(product.preco))}</div>
       {product.stock!==undefined&&<div className={`${styles.stock} ${stockClass}`}>{product.stock<=0?'⚠️ Sem estoque':product.stock<=3?`⚡ ${product.stock} un.`:`✓ ${product.stock} un.`}</div>}
     </div>
   )

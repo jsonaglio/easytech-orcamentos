@@ -1,5 +1,6 @@
 import { CATEGORIES } from '../../lib/constants'
-import { fmtBRL, prazoPreco } from '../../lib/format'
+import { fmtBRL } from '../../lib/format'
+import { parcela12x } from '../../lib/preco'
 import styles from '../../styles/ProductForm.module.css'
 
 export default function ProductForm({ values, onChange }) {
@@ -26,7 +27,7 @@ export default function ProductForm({ values, onChange }) {
           <div key={k}><label className={styles.labelSmall}>{lbl}</label><input type="number" value={values[k]} onChange={e=>onChange(k,e.target.value)} placeholder={ph} className={styles.inputSmall}/></div>
         ))}
       </div>
-      {values.preco&&<div className={styles.preview}>À vista: <strong>{fmtBRL(parseFloat(values.preco)||0)}</strong> · 12x de <strong>{fmtBRL(prazoPreco(parseFloat(values.preco)||0)/12)}</strong> (+10%)</div>}
+      {values.preco&&<div className={styles.preview}>À vista: <strong>{fmtBRL(parseFloat(values.preco)||0)}</strong> · 12x de <strong>{fmtBRL(parcela12x(parseFloat(values.preco)||0))}</strong> (+10%)</div>}
     </>
   )
 }

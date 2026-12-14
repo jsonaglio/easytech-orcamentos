@@ -41,9 +41,9 @@ function Painel({ onSair }) {
 
   const { catalog, syncing, syncMsg, loadCatalog, form, setForm, addProduct, deleteProduct, editModal, setEditModal, editForm, setEditForm, openEdit, saveEdit } = useCatalog(showToast)
 
-  const { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, changeQty, cartItems, subtotal, desconto, total, totalPrazo, progPct, stepProds } = useCart(catalog, step, showToast)
+  const { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, changeQty, cartItems, subtotal, desconto, total, totalCartao, progPct, stepProds } = useCart(catalog, step, showToast)
 
-  const { exportPDF } = usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalPrazo, showToast, tema: pdfTema })
+  const { exportPDF } = usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema: pdfTema })
 
   const btnGreen={background:'var(--green)',border:'none',borderRadius:'var(--radius)',color:'#000',fontSize:13,fontWeight:700,padding:'10px',cursor:'pointer'}
 
@@ -90,7 +90,7 @@ function Painel({ onSair }) {
             subtotal={subtotal}
             desconto={desconto}
             total={total}
-            totalPrazo={totalPrazo}
+            totalCartao={totalCartao}
             discPct={discPct}
             onDiscPctChange={setDiscPct}
             discVal={discVal}

@@ -1,4 +1,5 @@
-import { fmtBRL, fmtDate, pad, prazoPreco } from '../lib/format'
+import { fmtBRL, fmtDate, pad } from '../lib/format'
+import { parcela12x, PARCELAS } from '../lib/preco'
 
 // Paletas do PDF. 'claro' é pensado para impressão: fundo branco, texto escuro, acento mais escuro (contraste no papel).
 const TEMAS = {
@@ -6,7 +7,7 @@ const TEMAS = {
   claro:  { bg:'#FFFFFF', hdr:'#F4F4F5', cli:'#F4F4F5', box:'#FFFFFF', line:'#D4D4D8', lbl:'#6B7280', sub:'#52525B', txt:'#111111', acc:'#16A34A', acct:'#15803D', pill:'#FFFFFF' },
 }
 
-export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalPrazo, showToast, tema = 'escuro' }) {
+export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema = 'escuro' }) {
   const exportPDF = async () => {
     if (!cartItems.length) { showToast('Adicione itens ao orcamento'); return }
     if (!window.jspdf) { await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}) }
@@ -57,12 +58,12 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
       let iy=boxY+14
       chunk.forEach((r,k)=>{
         const{item,qty,nl,dl}=r
-        const itemPreco=item.preco*qty,itemPrazo=(item.prazo||prazoPreco(item.preco))*qty
+        const itemPreco=item.preco*qty
         doc.setFont('helvetica','bold');doc.setFontSize(8);clr(P.acct);txt(item.stepLabel.toUpperCase(),M+12,iy+4)
         doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.txt);nl.forEach((l,n)=>txt(l,M+12,iy+18+n*12))
         doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.sub);dl.forEach((l,n)=>txt(l,M+12,iy+18+nl.length*12+n*10-2))
         doc.setFont('helvetica','bold');doc.setFontSize(10);clr(P.acct);right(fmtBRL(itemPreco),W-M-12,iy+18)
-        clr(P.sub);doc.setFont('helvetica','normal');doc.setFontSize(8);right('12x '+fmtBRL(itemPrazo/12),W-M-12,iy+31)
+        clr(P.sub);doc.setFont('helvetica','normal');doc.setFontSize(8);right('12x '+fmtBRL(parcela12x(itemPreco)),W-M-12,iy+31)
         if(k<chunk.length-1){fill(P.line);box(M+12,iy+r.h-6,W-2*M-24,0.5)}
         iy+=r.h
       })
@@ -76,7 +77,7 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     if(y+need>LIM){newPage();y=30}
     let totY=y+16
     if(desconto>0){doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);txt('Subtotal',M,totY);right(fmtBRL(subtotal),W-M,totY);totY+=16;clr(P.acct);txt('Desconto',M,totY);right('- '+fmtBRL(desconto),W-M,totY);totY+=16}
-    doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);const instTotal='ou 12x de '+fmtBRL(totalPrazo/12)+' no cartão de crédito (total '+fmtBRL(totalPrazo)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+4)
+    doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);const instTotal='ou '+PARCELAS+'x de '+fmtBRL(totalCartao/PARCELAS)+' no cartão de crédito (total '+fmtBRL(totalCartao)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+4)
     totY+=16
     if(obsL.length){
       doc.setFont('helvetica','bold');doc.setFontSize(8);clr(P.acct);txt('OBSERVAÇÕES',M,totY+8)

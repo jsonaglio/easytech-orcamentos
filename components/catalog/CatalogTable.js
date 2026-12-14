@@ -1,5 +1,6 @@
 import CatIcon from '../CatIcon'
-import { fmtBRL, prazoPreco } from '../../lib/format'
+import { fmtBRL } from '../../lib/format'
+import { parcela12x } from '../../lib/preco'
 import styles from '../../styles/CatalogTable.module.css'
 
 export default function CatalogTable({ products, syncMsg, onEdit, onDelete }) {
@@ -22,7 +23,7 @@ export default function CatalogTable({ products, syncMsg, onEdit, onDelete }) {
           <tbody>
             {!products.length?<tr><td colSpan={8} className={styles.tdEmpty}>Nenhum produto cadastrado</td></tr>
             :products.map(p=>{
-              const prazo=p.prazo||prazoPreco(p.preco),margem=p.custo>0?Math.round(((p.preco-p.custo)/p.preco)*100):null
+              const parcela=parcela12x(p.preco),margem=p.custo>0?Math.round(((p.preco-p.custo)/p.preco)*100):null
               const mc=margem===null?'var(--text3)':margem>=30?'var(--green)':margem>=15?'var(--amber)':'var(--red)'
               const sc=!p.stock?'var(--red)':p.stock<=3?'var(--amber)':'var(--green)'
               return(<tr key={p.id} className={styles.tr}>
@@ -35,7 +36,7 @@ export default function CatalogTable({ products, syncMsg, onEdit, onDelete }) {
                 <td className={styles.td} style={{fontWeight:700,color:sc}}>{p.stock??'—'} un</td>
                 <td className={`${styles.td} ${styles.priceCusto}`}>{p.custo>0?fmtBRL(p.custo):'—'}</td>
                 <td className={`${styles.td} ${styles.priceVista}`}>{fmtBRL(p.preco)}</td>
-                <td className={`${styles.td} ${styles.priceInstallment}`}>{fmtBRL(prazo/12)}/x</td>
+                <td className={`${styles.td} ${styles.priceInstallment}`}>{fmtBRL(parcela)}/x</td>
                 <td className={styles.td} style={{fontWeight:700,color:mc}}>{margem!==null?`${margem}%`:'—'}</td>
                 <td className={styles.td}>
                   <div className={styles.actions}>
