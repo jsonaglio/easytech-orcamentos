@@ -1,6 +1,6 @@
 import styles from '../styles/Header.module.css'
 
-export default function Header({ tab, onTabChange, syncMsg, syncing, onSync }) {
+export default function Header({ tab, onTabChange, syncMsg, syncing, onSync, onSair }) {
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
@@ -15,6 +15,7 @@ export default function Header({ tab, onTabChange, syncMsg, syncing, onSync }) {
       <div className={styles.syncArea}>
         <span className={styles.syncMsg} style={{color:syncMsg.color}}><span className={styles.syncDot} style={{background:syncMsg.color}}/>{syncMsg.text}</span>
         <button onClick={onSync} disabled={syncing} className={styles.syncBtn}>{syncing?'…':'↻ Sync'}</button>
+        {onSair && <button onClick={onSair} className={styles.syncBtn}>Sair</button>}
       </div>
     </header>
   )

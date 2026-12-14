@@ -12,8 +12,24 @@ import CatalogTable from '../components/catalog/CatalogTable'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCart } from '../hooks/useCart'
 import { usePdfOrcamento } from '../hooks/usePdfOrcamento'
+import Login from '../components/Login'
 
+// Só monta o painel (e carrega o catálogo) depois de confirmar a sessão.
 export default function Home() {
+  const [sessao, setSessao] = useState('verificando')
+  useEffect(() => {
+    fetch('/api/sessao').then(r => setSessao(r.ok ? 'ok' : 'nao')).catch(() => setSessao('nao'))
+  }, [])
+  const sair = async () => {
+    try { await fetch('/api/logout', { method: 'POST' }) } catch {}
+    setSessao('nao')
+  }
+  if (sessao === 'verificando') return null
+  if (sessao === 'nao') return <Login onEntrar={() => setSessao('ok')} />
+  return <Painel onSair={sair} />
+}
+
+function Painel({ onSair }) {
   const [tab, setTab] = useState('builder')
   const [toast, setToast] = useState('')
   const [step, setStep] = useState(0)
@@ -43,7 +59,7 @@ export default function Home() {
 
       <Toast message={toast} />
 
-      <Header tab={tab} onTabChange={setTab} syncMsg={syncMsg} syncing={syncing} onSync={loadCatalog} />
+      <Header tab={tab} onTabChange={setTab} syncMsg={syncMsg} syncing={syncing} onSync={loadCatalog} onSair={onSair} />
 
       {tab==='builder'&&(
         <div style={{display:'grid',gridTemplateColumns:'260px 1fr 320px',minHeight:'calc(100vh - 60px)'}}>

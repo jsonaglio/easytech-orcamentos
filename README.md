@@ -68,7 +68,11 @@ Acesse: http://localhost:3000
 | POST | `/api/produtos` | Cria ou atualiza produto |
 | GET | `/api/produtos/:id` | Produto por ID |
 | DELETE | `/api/produtos/:id` | Remove produto |
-| POST | `/api/sync` | Sincroniza catálogo completo |
+| POST | `/api/login` | Entra com a senha da equipe (cookie de sessão) |
+| POST | `/api/logout` | Encerra a sessão |
+| GET | `/api/sessao` | Diz se a sessão atual é válida |
+
+Todas as rotas de produtos exigem sessão (401 sem ela). Variáveis obrigatórias: `EQUIPE_SENHA` e `SESSION_SECRET` (veja `.env.local.example`).
 
 ---
 
@@ -83,7 +87,9 @@ easytech/
 │       ├── produtos/
 │       │   ├── index.js  ← GET todos | POST upsert
 │       │   └── [id].js   ← GET | DELETE por id
-│       └── sync.js       ← POST sync em lote
+│       ├── login.js, logout.js, sessao.js
+├── lib/
+│   ├── auth.js           ← Sessão assinada e limite de tentativas
 ├── lib/
 │   └── kv.js             ← Wrapper do Vercel KV
 ├── public/
