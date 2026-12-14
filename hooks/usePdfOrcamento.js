@@ -1,10 +1,11 @@
 import { fmtBRL, fmtDate, pad } from '../lib/format'
 import { parcela12x, PARCELAS } from '../lib/preco'
+import { desenhaLogo } from '../lib/logoPdf'
 
 // Paletas do PDF. 'claro' é pensado para impressão: fundo branco, texto escuro, acento mais escuro (contraste no papel).
 const TEMAS = {
-  escuro: { bg:'#0D0D0D', hdr:'#1A1A1A', cli:'#222222', box:'#1E1E1E', line:'#2A2A2A', lbl:'#555555', sub:'#A0A0A0', txt:'#F0F0F0', acc:'#22C55E', acct:'#22C55E', pill:'#000000' },
-  claro:  { bg:'#FFFFFF', hdr:'#F4F4F5', cli:'#F4F4F5', box:'#FFFFFF', line:'#D4D4D8', lbl:'#6B7280', sub:'#52525B', txt:'#111111', acc:'#16A34A', acct:'#15803D', pill:'#FFFFFF' },
+  escuro: { bg:'#0D0D0D', hdr:'#1A1A1A', cli:'#222222', box:'#1E1E1E', line:'#2A2A2A', lbl:'#555555', sub:'#A0A0A0', txt:'#F0F0F0', acc:'#22C55E', acct:'#22C55E', pill:'#000000', logo:'#54C72C' },
+  claro:  { bg:'#FFFFFF', hdr:'#F4F4F5', cli:'#F4F4F5', box:'#FFFFFF', line:'#D4D4D8', lbl:'#6B7280', sub:'#52525B', txt:'#111111', acc:'#16A34A', acct:'#15803D', pill:'#FFFFFF', logo:'#111111' },
 }
 
 export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema = 'escuro' }) {
@@ -20,17 +21,13 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     const rbox=(x,y,w,h,r)=>doc.roundedRect(x,y,w,h,r,r,'F')
     const txt=(t,x,y)=>doc.text(String(t),x,y)
     const safe=(s)=>(s||'').replace(/[^\x00-\x7E\xC0-\xFF]/g,'').trim()
-    let logoB64=null; try{const res=await fetch('/logo.png');const blob=await res.blob();logoB64=await new Promise(r=>{const rd=new FileReader();rd.onload=e=>r(e.target.result);rd.readAsDataURL(blob)})}catch{}
     const FTR_H=72,FTR_Y=H-FTR_H,LIM=FTR_Y-14
     const newPage=()=>{doc.addPage();fill(P.bg);box(0,0,W,H)}
     const right=(t,x,y)=>txt(t,x-doc.getTextWidth(String(t)),y)
     const wrap=(t,w)=>t?doc.splitTextToSize(String(t),w):[]
     fill(P.bg);box(0,0,W,H)
     const HDR_H=110;fill(P.hdr);box(0,0,W,HDR_H);fill(P.acc);box(0,HDR_H-3,W,3)
-    if(logoB64)doc.addImage(logoB64,'PNG',M,14,82,82)
-    doc.setFont('helvetica','bold');doc.setFontSize(30);clr(P.acct);let cx=M+100
-    for(const ch of 'EASYTECH'){txt(ch,cx,62);cx+=doc.getTextWidth(ch)+3}
-    doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.lbl);txt('S T O R E',M+100,78)
+    desenhaLogo(doc,{x:M,y:26,altura:60,cor:rgb(P.logo)})
     const nowDate=new Date();doc.setFontSize(9);clr(P.sub);right(fmtDate(nowDate),W-M,22)
     const CLI_Y=HDR_H+4,CLI_H=64;fill(P.cli);box(0,CLI_Y,W,CLI_H);fill(P.line);box(0,CLI_Y,W,1);box(0,CLI_Y+CLI_H-1,W,1)
     const email=safe(cli.email),telX=email?W*0.45:W/2,emX=W*0.68
@@ -68,7 +65,7 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
         iy+=r.h
       })
       y=boxY+hsum+4
-      if(i<rows.length){newPage();doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.acct);txt('EASYTECH STORE - ORÇAMENTO (continuação)',M,34);boxY=48}
+      if(i<rows.length){newPage();desenhaLogo(doc,{x:M,y:14,altura:22,cor:rgb(P.logo)});doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.acct);txt('ORÇAMENTO (continuação)',M+100,30);boxY=48}
     }
 
     // Totais, observacoes e pill de valor: se nao couberem, vao para uma pagina nova.
@@ -93,9 +90,8 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     const nPages=doc.getNumberOfPages()
     for(let pg=1;pg<=nPages;pg++){
       doc.setPage(pg);fill(P.hdr);box(0,FTR_Y,W,FTR_H);fill(P.acc);box(0,FTR_Y,W,2)
-      if(logoB64)doc.addImage(logoB64,'PNG',M,FTR_Y+12,44,44)
-      doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.txt);txt('EASYTECH STORE',M+54,FTR_Y+26)
-      doc.setFontSize(8);clr(P.acct);txt('INSTAGRAM: @EASYTECHSTORERS',M+54,FTR_Y+38);txt('WHATSAPP: (54) 99137-0566',M+54,FTR_Y+49);txt('WWW.EASYTECHSTORE.COM.BR',M+54,FTR_Y+60)
+      desenhaLogo(doc,{x:M,y:FTR_Y+14,altura:44,cor:rgb(P.logo),simbolo:true})
+      doc.setFontSize(8);clr(P.acct);txt('INSTAGRAM: @EASYTECHSTORERS',M+62,FTR_Y+26);txt('WHATSAPP: (54) 99137-0566',M+62,FTR_Y+38);txt('WWW.EASYTECHSTORE.COM.BR',M+62,FTR_Y+50)
       doc.setFont('helvetica','normal');doc.setFontSize(8);clr(P.sub);right('VALIDADE DO ORÇAMENTO: '+fmtDate(validDate),W-M,FTR_Y+36)
       clr(P.lbl);doc.setFontSize(7);right(numOrcPDF+(nPages>1?'  -  PAG. '+pg+'/'+nPages:''),W-M,FTR_Y+48)
     }
