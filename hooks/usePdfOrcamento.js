@@ -1,4 +1,4 @@
-import { fmtBRL, fmtDate, pad } from '../lib/format'
+import { fmtBRL, fmtDate, numeroOrcamento } from '../lib/format'
 import { parcela12x, PARCELAS } from '../lib/preco'
 import { desenhaLogo } from '../lib/logoPdf'
 import { carregaFonte } from '../lib/fontePdf'
@@ -13,8 +13,15 @@ const TEMAS = {
 export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema = 'escuro' }) {
   const exportPDF = async () => {
     if (!cartItems.length) { showToast('Adicione itens ao orçamento'); return }
-    if (!window.jspdf) { await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}) }
-    const P=TEMAS[tema]||TEMAS.escuro; const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'a4'}); const W=595,H=842,M=28
+    // Número reservado no servidor antes de montar o PDF: sem número, não gera (evita orçamento sem identificação).
+    let numOrcPDF
+    try {
+      const r=await fetch('/api/orcamentos/numero',{method:'POST'}); const d=await r.json().catch(()=>({}))
+      if(!r.ok||!Number.isInteger(d.numero)) throw new Error('numero')
+      numOrcPDF=numeroOrcamento(d.numero)
+    } catch { showToast('Não foi possível gerar o número do orçamento. Tente de novo.'); return }
+    const { jsPDF } = await import('jspdf') // carregado só ao gerar o PDF
+    const P=TEMAS[tema]||TEMAS.escuro; const doc=new jsPDF({unit:'pt',format:'a4'}); const W=595,H=842,M=28
     const F=await carregaFonte(doc); doc.setFont(F,'normal') // Montserrat; Helvetica se a fonte não carregar
     const rgb=(h)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]
     const fill=(h)=>{const[r,g,b]=rgb(h);doc.setFillColor(r,g,b)}
@@ -92,7 +99,6 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
 
     // Rodape em todas as paginas
     const validDate=new Date(nowDate);validDate.setDate(validDate.getDate()+7)
-    const numOrcPDF='ORC-'+nowDate.getFullYear()+pad(nowDate.getMonth()+1)+pad(nowDate.getDate())+'-'+String(Math.floor(Math.random()*1000)).padStart(3,'0')
     const nPages=doc.getNumberOfPages()
     for(let pg=1;pg<=nPages;pg++){
       doc.setPage(pg);fill(P.hdr);box(0,FTR_Y,W,FTR_H);fill(P.acc);box(0,FTR_Y,W,2)
@@ -101,7 +107,7 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
       doc.setFont(F,'normal');doc.setFontSize(8);clr(P.sub);right('VALIDADE DO ORÇAMENTO: '+fmtDate(validDate),W-M,FTR_Y+36)
       clr(P.lbl);doc.setFontSize(7);right(numOrcPDF+(nPages>1?'  -  PAG. '+pg+'/'+nPages:''),W-M,FTR_Y+48)
     }
-    doc.save('Orcamento_EasyTech_'+(tema==='claro'?'impressao_':'')+(cli.nome?cli.nome.replace(/\s+/g,'_'):'cliente')+'.pdf');showToast('PDF gerado!')
+    doc.save(numOrcPDF+'_EasyTech_'+(tema==='claro'?'impressao_':'')+(safe(cli.nome)?safe(cli.nome).replace(/\s+/g,'_'):'cliente')+'.pdf');showToast(`PDF ${numOrcPDF} gerado`)
   }
 
   return { exportPDF }
