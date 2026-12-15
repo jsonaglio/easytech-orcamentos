@@ -6,21 +6,21 @@ import { useState, useCallback, useEffect } from 'react'
 export function useCatalog(showToast) {
   const [catalog, setCatalog] = useState([])
   const [syncing, setSyncing] = useState(false)
-  const [syncMsg, setSyncMsg] = useState({ text: 'Carregando…', color: '#f59e0b' })
+  const [syncMsg, setSyncMsg] = useState({ text: 'Carregando…', estado: 'carregando' })
   const [form, setForm] = useState({ nome:'', cat:'Placa-Mãe', marca:'', desc:'', stock:'1', custo:'', preco:'' })
   const [editModal, setEditModal] = useState(null)
   const [editForm, setEditForm] = useState({})
 
   const loadCatalog = useCallback(async () => {
-    setSyncing(true); setSyncMsg({ text:'Carregando…', color:'#f59e0b' })
+    setSyncing(true); setSyncMsg({ text:'Carregando…', estado:'carregando' })
     try {
       const res = await fetch('/api/produtos')
       const data = await res.json().catch(() => null)
       if (!res.ok || !Array.isArray(data)) throw new Error('catálogo')
       setCatalog(data)
-      setSyncMsg({ text:`${data.length} produtos`, color:'#22c55e' })
+      setSyncMsg({ text:`${data.length} produtos`, estado:'ok' })
     } catch {
-      setSyncMsg({ text:'Erro ao carregar o catálogo', color:'#ef4444' })
+      setSyncMsg({ text:'Erro ao carregar o catálogo', estado:'erro' })
     } finally { setSyncing(false) }
   }, [])
 
@@ -35,17 +35,17 @@ export function useCatalog(showToast) {
   }
 
   const addProduct = async () => {
-    if (!form.nome.trim()||!form.preco) { showToast('⚠️ Nome e preço são obrigatórios'); return }
+    if (!form.nome.trim()||!form.preco) { showToast('Nome e preço são obrigatórios'); return }
     const produto = { nome:form.nome.trim(), cat:form.cat, marca:form.marca.trim(), desc:form.desc.trim(), stock:parseInt(form.stock)||0, custo:parseFloat(form.custo)||0, preco:parseFloat(form.preco) }
     try {
       const salvo = await salvar(produto)
       setCatalog(c => [...c, salvo])
       setForm(f => ({ ...f, nome:'', marca:'', desc:'', stock:'1', custo:'', preco:'' }))
-      setSyncMsg({ text:`${salvo.nome} salvo`, color:'#22c55e' })
-      showToast(`✅ ${salvo.nome} adicionado!`)
+      setSyncMsg({ text:`${salvo.nome} salvo`, estado:'ok' })
+      showToast(`${salvo.nome} adicionado ao catálogo`)
     } catch (e) {
-      setSyncMsg({ text:'Erro ao salvar', color:'#ef4444' })
-      showToast(`❌ ${e.message}. O produto não foi salvo.`)
+      setSyncMsg({ text:'Erro ao salvar', estado:'erro' })
+      showToast(`${e.message}. O produto não foi salvo.`)
     }
   }
 
@@ -58,26 +58,26 @@ export function useCatalog(showToast) {
     try {
       const res = await fetch(`/api/produtos/${encodeURIComponent(id)}`, { method:'DELETE' })
       if (!res.ok) throw new Error('remover')
-      showToast('🗑 Removido')
+      showToast('Produto removido')
     } catch {
       setCatalog(c => { const n = [...c]; n.splice(Math.min(pos, n.length), 0, alvo); return n })
-      showToast('❌ Não foi possível remover. O produto voltou à lista.')
+      showToast('Não foi possível remover. O produto voltou à lista.')
     }
   }
 
   const openEdit = (p) => { setEditForm({ nome:p.nome, cat:p.cat, marca:p.marca||'', desc:p.desc||'', stock:String(p.stock||0), custo:String(p.custo||''), preco:String(p.preco) }); setEditModal(p) }
 
   const saveEdit = async () => {
-    if (!editForm.nome||!editForm.preco) { showToast('⚠️ Nome e preço são obrigatórios'); return }
+    if (!editForm.nome||!editForm.preco) { showToast('Nome e preço são obrigatórios'); return }
     const updated = { id:editModal.id, nome:editForm.nome.trim(), cat:editForm.cat, marca:(editForm.marca||'').trim(), desc:(editForm.desc||'').trim(), stock:parseInt(editForm.stock)||0, custo:parseFloat(editForm.custo)||0, preco:parseFloat(editForm.preco) }
     try {
       const salvo = await salvar(updated)
       setCatalog(c => c.map(p => p.id === salvo.id ? salvo : p))
       setEditModal(null)
-      showToast('✅ Produto atualizado!')
+      showToast('Produto atualizado')
     } catch (e) {
       // Mantém o modal aberto com o que foi digitado, para a pessoa tentar de novo.
-      showToast(`❌ ${e.message}. Alterações não salvas.`)
+      showToast(`${e.message}. Alterações não salvas.`)
     }
   }
 

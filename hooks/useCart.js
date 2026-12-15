@@ -23,10 +23,10 @@ export function useCart(catalog, step, showToast) {
   }
 
   const addAvulso = () => {
-    if (!avNome.trim()||!avPreco) { showToast('⚠️ Preencha nome e valor'); return }
+    if (!avNome.trim()||!avPreco) { showToast('Preencha a descrição e o valor'); return }
     const preco=parseFloat(avPreco); const s=STEPS[step]
-    if (!(preco>0)) { showToast('⚠️ Informe um valor válido'); return }
-    setCart(c=>[...c,{uid:uid(),prodId:null,nome:avNome.trim(),preco,desc:'',marca:'',cat:s.key,avulso:true,qty:1}]); setAvNome(''); setAvPreco(''); showToast(`✅ ${avNome} adicionado`)
+    if (!(preco>0)) { showToast('Informe um valor maior que zero'); return }
+    setCart(c=>[...c,{uid:uid(),prodId:null,nome:avNome.trim(),preco,desc:'',marca:'',cat:s.key,avulso:true,qty:1}]); setAvNome(''); setAvPreco(''); showToast(`${avNome.trim()} adicionado ao orçamento`)
   }
 
   const changeQty = (id, delta) => {
@@ -39,9 +39,7 @@ export function useCart(catalog, step, showToast) {
 
   const cartItems = STEPS.flatMap(s=>cart.filter(i=>i.cat===s.key).map(i=>({...i,stepLabel:s.label})))
   const { subtotal, desconto, total, cartao: totalCartao } = calcularOrcamento(cartItems, { descPct: parseFloat(discPct)||0, descVal: parseFloat(discVal)||0 })
-  const done = STEPS.filter(s=>cart.some(i=>i.cat===s.key)).length
-  const progPct = Math.round((done/STEPS.length)*100)
   const stepProds = catalog.filter(p=>p.cat===STEPS[step].key&&(p.nome?.toLowerCase().includes(search.toLowerCase())||(p.marca||'').toLowerCase().includes(search.toLowerCase())||(p.desc||'').toLowerCase().includes(search.toLowerCase())))
 
-  return { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, changeQty, cartItems, subtotal, desconto, total, totalCartao, progPct, stepProds }
+  return { cart, search, setSearch, avNome, setAvNome, avPreco, setAvPreco, discPct, setDiscPct, discVal, setDiscVal, cli, setCli, selectProd, addAvulso, changeQty, cartItems, subtotal, desconto, total, totalCartao, stepProds }
 }

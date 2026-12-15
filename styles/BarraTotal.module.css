@@ -1,0 +1,19 @@
+.barra { position: sticky; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--border2); padding-bottom: env(safe-area-inset-bottom); }
+.inner { max-width: 1040px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 10px; }
+.total { margin-right: auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.valor { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.cond { font-size: 13px; color: var(--text2); }
+.qtd { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+.curto { display: none; }
+
+@media (max-width: 640px) {
+  /* Total numa linha própria; botões embaixo, com o "Próximo" ocupando o resto */
+  .inner { padding: 10px 16px 12px; gap: 8px; flex-wrap: wrap; row-gap: 10px; }
+  .total { flex: 1 0 100%; margin-right: 0; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .valor { font-size: 20px; white-space: nowrap; }
+  .cond { font-size: 12px; text-align: right; }
+  .inner > :last-child { flex: 1; }
+  .longo { display: none; }
+  .curto { display: inline; }
+  .orc, .voltar { padding: 0 12px; }
+}

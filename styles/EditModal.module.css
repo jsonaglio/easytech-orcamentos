@@ -1,0 +1,5 @@
+.fundo { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.caixa { width: 520px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 28px; }
+.caixa h2 { font-size: 18px; font-weight: 800; }
+.sub { font-size: 13px; color: var(--text2); margin: 4px 0 20px; }
+.acoes { display: flex; gap: 10px; justify-content: flex-end; }

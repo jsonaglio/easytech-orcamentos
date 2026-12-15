@@ -1,21 +1,23 @@
 import styles from '../styles/Header.module.css'
 import Logo from './Logo'
+import Icon from './Icon'
 
-export default function Header({ tab, onTabChange, syncMsg, syncing, onSync, onSair }) {
+export default function Header({ tab, onTabChange, sync, syncing, onSync, onSair }) {
   return (
     <header className={styles.header}>
-      <div className={styles.brand}>
-        <Logo altura={34} style={{ color: 'var(--green)' }} />
-      </div>
-      <div className={styles.tabs}>
-        {[['builder','🖥 Monte seu PC'],['catalog','📦 Catálogo']].map(([p,label])=>(
-          <button key={p} onClick={()=>onTabChange(p)} className={`${styles.tab} ${tab===p?styles.tabActive:''}`}>{label}</button>
+      <Logo altura={26} style={{ color: 'var(--green)', flex: 'none' }} />
+      <nav className={styles.nav} aria-label="Seções">
+        {[['builder', 'Montagem'], ['catalog', 'Catálogo']].map(([p, label]) => (
+          <button key={p} type="button" onClick={() => onTabChange(p)} aria-current={tab === p ? 'page' : undefined}
+            className={`${styles.tab} ${tab === p ? styles.on : ''}`}>{label}</button>
         ))}
-      </div>
-      <div className={styles.syncArea}>
-        <span className={styles.syncMsg} style={{color:syncMsg.color}}><span className={styles.syncDot} style={{background:syncMsg.color}}/>{syncMsg.text}</span>
-        <button onClick={onSync} disabled={syncing} className={styles.syncBtn}>{syncing?'…':'↻ Sync'}</button>
-        {onSair && <button onClick={onSair} className={styles.syncBtn}>Sair</button>}
+      </nav>
+      <div className={styles.acoes}>
+        <span className={styles.sync} data-estado={sync.estado} role="status">{sync.text}</span>
+        <button type="button" className={`btn-icone ${styles.recarregar}`} onClick={onSync} disabled={syncing} aria-label="Recarregar catálogo" title="Recarregar catálogo">
+          <Icon nome="refresh" size={16} />
+        </button>
+        {onSair && <button type="button" className="btn-icone" onClick={onSair} aria-label="Sair" title="Sair"><Icon nome="logout" size={16} /></button>}
       </div>
     </header>
   )

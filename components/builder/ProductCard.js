@@ -1,21 +1,25 @@
-import CatIcon from '../CatIcon'
+import Icon from '../Icon'
 import { fmtBRL } from '../../lib/format'
-import { parcela12x } from '../../lib/preco'
+import { parcela12x, PARCELAS } from '../../lib/preco'
 import styles from '../../styles/ProductCard.module.css'
 
-export default function ProductCard({ product, selected, onSelect }) {
-  const out = product.stock!==undefined && product.stock<=0
-  const stockClass = product.stock<=0?styles.stockOut:product.stock<=3?styles.stockLow:styles.stockOk
+// Opção do passo. Botão com aria-pressed: dá para escolher mais de um item por categoria.
+export default function ProductCard({ product: p, selected, onSelect }) {
+  const semEstoque = p.stock !== undefined && p.stock <= 0
+  const estoque = p.stock === undefined ? null : semEstoque ? 'Sem estoque' : `${p.stock} em estoque`
+  const detalhe = [p.marca, p.desc, estoque].filter(Boolean).join(' · ')
   return (
-    <div onClick={()=>!out&&onSelect(product.id)} className={`${styles.card} ${selected?styles.cardSelected:''} ${out?styles.cardOut:''}`}>
-      {selected&&<div className={styles.badge}>✓</div>}
-      <CatIcon cat={product.cat} size={28} style={{display:'block',marginBottom:8}}/>
-      {product.marca&&<div className={styles.brand}>{product.marca}</div>}
-      <div className={styles.name}>{product.nome}</div>
-      {product.desc&&<div className={styles.desc}>{product.desc}</div>}
-      <div className={styles.price}>{fmtBRL(product.preco)} <span className={styles.priceLabel}>à vista</span></div>
-      <div className={styles.installment}>ou 12x de {fmtBRL(parcela12x(product.preco))}</div>
-      {product.stock!==undefined&&<div className={`${styles.stock} ${stockClass}`}>{product.stock<=0?'⚠️ Sem estoque':product.stock<=3?`⚡ ${product.stock} un.`:`✓ ${product.stock} un.`}</div>}
-    </div>
+    <button type="button" onClick={() => onSelect(p.id)} disabled={semEstoque} aria-pressed={selected}
+      className={`${styles.opt} ${selected ? styles.sel : ''}`}>
+      <span className={styles.marca} aria-hidden="true">{selected && <Icon nome="check" size={14} strokeWidth={2.6} />}</span>
+      <span className={styles.info}>
+        <span className={styles.nome}>{p.nome}</span>
+        {detalhe && <span className={styles.detalhe}>{detalhe}</span>}
+      </span>
+      <span className={styles.preco}>
+        <span className={styles.vista}>{fmtBRL(p.preco)}</span>
+        <span className={styles.parcela}>{PARCELAS}x {fmtBRL(parcela12x(p.preco))}</span>
+      </span>
+    </button>
   )
 }

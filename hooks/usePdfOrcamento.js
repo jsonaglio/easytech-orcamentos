@@ -10,7 +10,7 @@ const TEMAS = {
 
 export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema = 'escuro' }) {
   const exportPDF = async () => {
-    if (!cartItems.length) { showToast('Adicione itens ao orcamento'); return }
+    if (!cartItems.length) { showToast('Adicione itens ao orçamento'); return }
     if (!window.jspdf) { await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}) }
     const P=TEMAS[tema]||TEMAS.escuro; const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'a4'}); const W=595,H=842,M=28
     const rgb=(h)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]
