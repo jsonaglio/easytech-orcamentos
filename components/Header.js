@@ -1,15 +1,20 @@
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 import styles from '../styles/Header.module.css'
 import Logo from './Logo'
 import Icon from './Icon'
 
-export default function Header({ tab, onTabChange, sync, syncing, onSync, onSair }) {
+const ROTAS = [['/', 'Montagem'], ['/catalogo', 'Catálogo']]
+
+export default function Header({ sync, syncing, onSync, onSair }) {
+  const { pathname } = useRouter()
   return (
     <header className={styles.header}>
-      <Logo altura={26} style={{ color: 'var(--green)', flex: 'none' }} />
+      <Link href="/" aria-label="Easy Tech, ir para a montagem" className={styles.marca}><Logo altura={26} /></Link>
       <nav className={styles.nav} aria-label="Seções">
-        {[['builder', 'Montagem'], ['catalog', 'Catálogo']].map(([p, label]) => (
-          <button key={p} type="button" onClick={() => onTabChange(p)} aria-current={tab === p ? 'page' : undefined}
-            className={`${styles.tab} ${tab === p ? styles.on : ''}`}>{label}</button>
+        {ROTAS.map(([href, label]) => (
+          <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
+            className={`${styles.tab} ${pathname === href ? styles.on : ''}`}>{label}</Link>
         ))}
       </nav>
       <div className={styles.acoes}>
@@ -17,7 +22,7 @@ export default function Header({ tab, onTabChange, sync, syncing, onSync, onSair
         <button type="button" className={`btn-icone ${styles.recarregar}`} onClick={onSync} disabled={syncing} aria-label="Recarregar catálogo" title="Recarregar catálogo">
           <Icon nome="refresh" size={16} />
         </button>
-        {onSair && <button type="button" className="btn-icone" onClick={onSair} aria-label="Sair" title="Sair"><Icon nome="logout" size={16} /></button>}
+        <button type="button" className="btn-icone" onClick={onSair} aria-label="Sair" title="Sair"><Icon nome="logout" size={16} /></button>
       </div>
     </header>
   )

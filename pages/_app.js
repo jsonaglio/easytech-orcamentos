@@ -1,4 +1,5 @@
 import { Montserrat } from 'next/font/google'
+import Layout from '../components/Layout'
 import '../styles/globals.css'
 
 // Carregada uma vez, no build, e servida pelo próprio domínio.
@@ -8,7 +9,7 @@ export default function App({ Component, pageProps }) {
   return (
     <>
       <style jsx global>{`html { font-family: ${montserrat.style.fontFamily}, system-ui, sans-serif; }`}</style>
-      <Component {...pageProps} />
+      <Layout><Component {...pageProps} /></Layout>
     </>
   )
 }
