@@ -1,94 +1,92 @@
-# Easy Tech — Monte seu PC 🖥
+# Easy Tech · Orçamentos
 
-Sistema de orçamento de computadores com catálogo persistido no Vercel KV.
+Sistema interno da Easy Tech para montar orçamentos de PC, passo a passo, e gerar o PDF para o cliente.
+O acesso pede a senha da equipe.
 
 ## Stack
-- **Frontend + Backend**: Next.js 14 (Pages Router)
-- **Banco de dados**: Vercel KV (Redis)
-- **Deploy**: Vercel via GitHub
 
----
+- Next.js 14 (Pages Router) e React 18
+- Upstash Redis (`@upstash/redis`): catálogo de produtos e contadores
+- jsPDF (npm, versão fixa) com a Montserrat embutida no PDF
+- Montserrat na interface via `next/font`
+- Deploy na Vercel: cada push na `main` publica em produção
 
-## 🚀 Deploy em 5 minutos
+## Telas
 
-### 1. GitHub
-```bash
-# No terminal, dentro da pasta do projeto:
-git init
-git add .
-git commit -m "feat: Easy Tech v1"
+| Rota | O que faz |
+|------|-----------|
+| `/` | Montagem: 13 passos (placa-mãe, processador, …), barra com o total e gaveta do orçamento com cliente, desconto e PDF |
+| `/catalogo` | Cadastro, edição e exclusão de produtos |
 
-# Crie um repositório no github.com e rode:
-git remote add origin https://github.com/SEU_USUARIO/easytech-orcamentos.git
-git push -u origin main
-```
+As duas rotas usam o mesmo layout (`components/Layout.js`), que confere a sessão e guarda o catálogo e o orçamento em andamento. Por isso o orçamento continua lá ao ir ao catálogo e voltar.
 
-### 2. Vercel
-1. Acesse [vercel.com](https://vercel.com) e faça login com o GitHub
-2. Clique em **"Add New Project"** → selecione o repositório `easytech-orcamentos`
-3. Clique em **Deploy** (as configurações são detectadas automaticamente)
+## Preço
 
-### 3. Vercel KV (banco de dados)
-1. No dashboard do projeto no Vercel, vá em **Storage**
-2. Clique em **Create Database** → selecione **KV**
-3. Dê um nome (ex: `easytech-kv`) e clique em **Create**
-4. Na tela seguinte, clique em **Connect to Project** → selecione seu projeto
-5. As variáveis de ambiente são injetadas automaticamente ✅
+À vista é o preço cadastrado. Em 12x no cartão: `(à vista × 1,10) ÷ 12`, em `lib/preco.js`.
 
-### 4. Redeploy
-Após conectar o KV, vá em **Deployments** e clique em **Redeploy** no último deploy.
+## Variáveis de ambiente
 
----
+Veja `.env.local.example`. Na Vercel:
 
-## 🛠 Rodar localmente
+- `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`): banco Redis
+- `EQUIPE_SENHA`: senha da equipe
+- `SESSION_SECRET`: segredo que assina o cookie de sessão (`openssl rand -base64 32`)
+
+Nunca coloque valores reais no repositório.
+
+## Rodar localmente
 
 ```bash
-# Instalar dependências
 npm install
-
-# Puxar variáveis de ambiente do Vercel (precisa do CLI)
-npm i -g vercel
-vercel login
-vercel link
-vercel env pull .env.local
-
-# Iniciar servidor de desenvolvimento
+cp .env.local.example .env.local   # preencha os valores
 npm run dev
 ```
 
-Acesse: http://localhost:3000
+Acesse http://localhost:3000.
 
----
+**Atenção:** se o `.env.local` apontar para o banco de produção, o que for cadastrado ou apagado localmente muda o catálogo real. Isso também vale para o preview da Vercel enquanto ele usar o mesmo banco.
 
-## 📡 API
+```bash
+npm test        # regra de preço, validação e número do orçamento
+npm run build
+```
+
+## API
+
+Todas as rotas, exceto login e sessão, exigem sessão (401 sem ela).
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/api/produtos` | Lista todos os produtos |
-| POST | `/api/produtos` | Cria ou atualiza produto |
+| POST | `/api/login` | Entra com a senha da equipe (cookie de sessão) |
+| POST | `/api/logout` | Encerra a sessão |
+| GET | `/api/sessao` | Diz se a sessão atual é válida |
+| GET | `/api/produtos` | Lista os produtos |
+| POST | `/api/produtos` | Cria (sem `id`, o servidor gera) ou atualiza um produto |
 | GET | `/api/produtos/:id` | Produto por ID |
-| DELETE | `/api/produtos/:id` | Remove produto |
-| POST | `/api/sync` | Sincroniza catálogo completo |
+| DELETE | `/api/produtos/:id` | Remove um produto |
+| POST | `/api/orcamentos/numero` | Reserva o próximo número de orçamento (`ORC-00001`, `ORC-00002`, …) |
 
----
+Os IDs de produto e os números de orçamento vêm de contadores no Redis (`INCR`): dois aparelhos ao mesmo tempo nunca recebem o mesmo número.
 
-## 📁 Estrutura
+## Estrutura
 
 ```
-easytech/
-├── pages/
-│   ├── index.js          ← Interface completa (builder + catálogo)
-│   ├── _app.js
-│   └── api/
-│       ├── produtos/
-│       │   ├── index.js  ← GET todos | POST upsert
-│       │   └── [id].js   ← GET | DELETE por id
-│       └── sync.js       ← POST sync em lote
-├── lib/
-│   └── kv.js             ← Wrapper do Vercel KV
-├── public/
-│   └── logo.png
-├── styles/
-│   └── globals.css
-└── README.md
+pages/
+  _app.js              fonte e layout comum
+  index.js             /  (montagem)
+  catalogo.js          /catalogo
+  api/                 login, logout, sessao, produtos, orcamentos/numero
+components/
+  Layout.js            sessão + estado compartilhado (catálogo e orçamento)
+  Header, Login, Logo, Icon, CatIcon, Toast
+  builder/             passo da montagem, card de produto, item avulso
+  orcamento/           barra do total e gaveta do orçamento
+  catalog/             formulário, tabela e edição de produtos
+hooks/                 useCatalog, useCart, usePdfOrcamento
+lib/                   kv (Redis), auth, preco, validate, format, constants, logo e fonte do PDF
+styles/                globals.css (cores e medidas) + um CSS Module por componente
+public/brand/          logo, favicon e ícones do app
+public/fonts/          Montserrat 400 e 700 (TTF) para o PDF, licença OFL
+public/icons/          ícones das categorias
+tests/                 testes com node:test
 ```

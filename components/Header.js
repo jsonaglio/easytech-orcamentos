@@ -1,20 +1,28 @@
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 import styles from '../styles/Header.module.css'
+import Logo from './Logo'
+import Icon from './Icon'
 
-export default function Header({ tab, onTabChange, syncMsg, syncing, onSync }) {
+const ROTAS = [['/', 'Montagem'], ['/catalogo', 'Catálogo']]
+
+export default function Header({ sync, syncing, onSync, onSair }) {
+  const { pathname } = useRouter()
   return (
     <header className={styles.header}>
-      <div className={styles.brand}>
-        <img src="/logo.png" alt="Easy Tech" className={styles.logo} onError={e=>e.target.style.display='none'}/>
-        <span className={styles.brandName}>Easy<span className={styles.brandAccent}>Tech</span></span>
-      </div>
-      <div className={styles.tabs}>
-        {[['builder','🖥 Monte seu PC'],['catalog','📦 Catálogo']].map(([p,label])=>(
-          <button key={p} onClick={()=>onTabChange(p)} className={`${styles.tab} ${tab===p?styles.tabActive:''}`}>{label}</button>
+      <Link href="/" aria-label="Easy Tech, ir para a montagem" className={styles.marca}><Logo altura={26} /></Link>
+      <nav className={styles.nav} aria-label="Seções">
+        {ROTAS.map(([href, label]) => (
+          <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
+            className={`${styles.tab} ${pathname === href ? styles.on : ''}`}>{label}</Link>
         ))}
-      </div>
-      <div className={styles.syncArea}>
-        <span className={styles.syncMsg} style={{color:syncMsg.color}}><span className={styles.syncDot} style={{background:syncMsg.color}}/>{syncMsg.text}</span>
-        <button onClick={onSync} disabled={syncing} className={styles.syncBtn}>{syncing?'…':'↻ Sync'}</button>
+      </nav>
+      <div className={styles.acoes}>
+        <span className={styles.sync} data-estado={sync.estado} role="status">{sync.text}</span>
+        <button type="button" className={`btn-icone ${styles.recarregar}`} onClick={onSync} disabled={syncing} aria-label="Recarregar catálogo" title="Recarregar catálogo">
+          <Icon nome="refresh" size={16} />
+        </button>
+        <button type="button" className="btn-icone" onClick={onSair} aria-label="Sair" title="Sair"><Icon nome="logout" size={16} /></button>
       </div>
     </header>
   )

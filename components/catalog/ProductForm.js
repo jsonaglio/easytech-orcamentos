@@ -1,32 +1,29 @@
 import { CATEGORIES } from '../../lib/constants'
-import { fmtBRL, prazoPreco } from '../../lib/format'
+import { fmtBRL } from '../../lib/format'
+import { parcela12x, PARCELAS } from '../../lib/preco'
 import styles from '../../styles/ProductForm.module.css'
 
 export default function ProductForm({ values, onChange }) {
+  const preco = parseFloat(values.preco) || 0
+  const campo = (k) => ({ value: values[k], onChange: e => onChange(k, e.target.value) })
   return (
-    <>
-      <div className={styles.field}>
-        <label className={styles.label}>Categoria</label>
-        <select value={values.cat} onChange={e=>onChange('cat',e.target.value)} className={styles.input}>
-          {Object.entries(CATEGORIES).map(([grp,cats])=>(<optgroup key={grp} label={grp}>{cats.map(c=><option key={c} value={c}>{c}</option>)}</optgroup>))}
+    <div className={styles.form}>
+      <label className="campo"><span>Categoria</span>
+        <select className="entrada" {...campo('cat')}>
+          {Object.entries(CATEGORIES).map(([grp, cats]) => (
+            <optgroup key={grp} label={grp}>{cats.map(c => <option key={c} value={c}>{c}</option>)}</optgroup>
+          ))}
         </select>
-      </div>
-      <div className={styles.field}>
-        <label className={styles.label}>Nome *</label>
-        <input value={values.nome} onChange={e=>onChange('nome',e.target.value)} placeholder="Ex: RTX 5060 8GB" className={styles.input}/>
-      </div>
-      {[['marca','Marca','Ex: NVIDIA, ASUS…'],['desc','Especificações','Ex: 8GB GDDR7…']].map(([k,lbl,ph])=>(
-        <div key={k} className={styles.field}>
-          <label className={styles.label}>{lbl}</label>
-          <input value={values[k]} onChange={e=>onChange(k,e.target.value)} placeholder={ph} className={styles.input}/>
-        </div>
-      ))}
+      </label>
+      <label className="campo"><span>Nome</span><input className="entrada" required {...campo('nome')} placeholder="Ex.: RTX 5060 8GB" /></label>
+      <label className="campo"><span>Marca</span><input className="entrada" {...campo('marca')} placeholder="Ex.: NVIDIA, ASUS" /></label>
+      <label className="campo"><span>Especificações</span><input className="entrada" {...campo('desc')} placeholder="Ex.: 8GB GDDR7" /></label>
       <div className={styles.grid3}>
-        {[['stock','Estoque','1'],['custo','Custo (R$)','0,00'],['preco','À Vista (R$) *','0,00']].map(([k,lbl,ph])=>(
-          <div key={k}><label className={styles.labelSmall}>{lbl}</label><input type="number" value={values[k]} onChange={e=>onChange(k,e.target.value)} placeholder={ph} className={styles.inputSmall}/></div>
-        ))}
+        <label className="campo"><span>Estoque</span><input className="entrada" type="number" inputMode="numeric" min="0" {...campo('stock')} /></label>
+        <label className="campo"><span>Custo (R$)</span><input className="entrada" type="number" inputMode="decimal" min="0" step="0.01" {...campo('custo')} placeholder="0,00" /></label>
+        <label className="campo"><span>À vista (R$)</span><input className="entrada" type="number" inputMode="decimal" min="0" step="0.01" required {...campo('preco')} placeholder="0,00" /></label>
       </div>
-      {values.preco&&<div className={styles.preview}>À vista: <strong>{fmtBRL(parseFloat(values.preco)||0)}</strong> · 12x de <strong>{fmtBRL(prazoPreco(parseFloat(values.preco)||0)/12)}</strong> (+10%)</div>}
-    </>
+      {preco > 0 && <p className={styles.preview}>À vista {fmtBRL(preco)} · {PARCELAS}x de {fmtBRL(parcela12x(preco))} no cartão</p>}
+    </div>
   )
 }
