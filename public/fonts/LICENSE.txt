@@ -1,0 +1,7 @@
+Montserrat
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+
+Licenciada sob a SIL Open Font License, versão 1.1: https://openfontlicense.org
+
+Estes arquivos são instâncias fixas (pesos 400 e 700) do subconjunto latino da fonte variável,
+usadas para embutir a fonte no PDF do orçamento.
