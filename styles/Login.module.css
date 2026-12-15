@@ -1,0 +1,5 @@
+.tela { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 16px; }
+.logo { color: var(--green); }
+.titulo { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+.erro { color: var(--red); font-size: 13px; }

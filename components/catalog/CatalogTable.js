@@ -41,7 +41,7 @@ export default function CatalogTable({ products, sync, onRetry, onEdit, onDelete
                     return (
                       <tr key={p.id}>
                         <td>
-                          <div className={styles.nome}><CatIcon cat={p.cat} size={16} style={{ color: 'var(--text3)' }} />{p.nome}</div>
+                          <div className={styles.nome}><CatIcon cat={p.cat} size={16} className={styles.icone} />{p.nome}</div>
                           <div className={styles.detalhe}>{[p.cat, p.marca, p.desc].filter(Boolean).join(' · ')}</div>
                         </td>
                         <td className={styles.num}>{!p.stock ? <span className={styles.alerta}>Sem estoque</span> : p.stock}</td>
