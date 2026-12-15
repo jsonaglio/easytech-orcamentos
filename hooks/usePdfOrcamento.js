@@ -2,10 +2,11 @@ import { fmtBRL, fmtDate, pad } from '../lib/format'
 import { parcela12x, PARCELAS } from '../lib/preco'
 import { desenhaLogo } from '../lib/logoPdf'
 
-// Paletas do PDF. 'claro' é pensado para impressão: fundo branco, texto escuro, acento mais escuro (contraste no papel).
+// Paletas do PDF, as mesmas da interface. 'claro' é para impressão: o verde só aparece em faixas e na barra do total;
+// texto fica preto, porque verde sobre branco não tem contraste suficiente no papel.
 const TEMAS = {
-  escuro: { bg:'#0D0D0D', hdr:'#1A1A1A', cli:'#222222', box:'#1E1E1E', line:'#2A2A2A', lbl:'#555555', sub:'#A0A0A0', txt:'#F0F0F0', acc:'#22C55E', acct:'#22C55E', pill:'#000000', logo:'#54C72C' },
-  claro:  { bg:'#FFFFFF', hdr:'#F4F4F5', cli:'#F4F4F5', box:'#FFFFFF', line:'#D4D4D8', lbl:'#6B7280', sub:'#52525B', txt:'#111111', acc:'#16A34A', acct:'#15803D', pill:'#FFFFFF', logo:'#111111' },
+  escuro: { bg:'#0A0A0A', hdr:'#121212', cli:'#161616', box:'#121212', line:'#2A2A2A', lbl:'#8A8A8A', sub:'#A3A3A3', txt:'#F2F2F2', acc:'#54C72C', acct:'#54C72C', pill:'#0A0A0A', logo:'#54C72C' },
+  claro:  { bg:'#FFFFFF', hdr:'#F4F4F4', cli:'#F4F4F4', box:'#FFFFFF', line:'#DDDDDD', lbl:'#6B6B6B', sub:'#4D4D4D', txt:'#111111', acc:'#54C72C', acct:'#111111', pill:'#0A0A0A', logo:'#111111' },
 }
 
 export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, totalCartao, showToast, tema = 'escuro' }) {
@@ -20,9 +21,11 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
     const box=(x,y,w,h)=>doc.rect(x,y,w,h,'F')
     const rbox=(x,y,w,h,r)=>doc.roundedRect(x,y,w,h,r,r,'F')
     const txt=(t,x,y)=>doc.text(String(t),x,y)
-    const safe=(s)=>(s||'').replace(/[^\x00-\x7E\xC0-\xFF]/g,'').trim()
+    // Helvetica do jsPDF só cobre Latin-1: mantém acentos, ·, º e ª; remove emoji e outros símbolos.
+    const safe=(s)=>(s||'').replace(/[^\x00-\x7E\xA0-\xFF]/g,'').trim()
     const FTR_H=72,FTR_Y=H-FTR_H,LIM=FTR_Y-14
     const newPage=()=>{doc.addPage();fill(P.bg);box(0,0,W,H)}
+    const cabContinuacao=()=>{desenhaLogo(doc,{x:M,y:14,altura:22,cor:rgb(P.logo)});doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.acct);txt('ORÇAMENTO (continuação)',M+100,30)}
     const right=(t,x,y)=>txt(t,x-doc.getTextWidth(String(t)),y)
     const wrap=(t,w)=>t?doc.splitTextToSize(String(t),w):[]
     fill(P.bg);box(0,0,W,H)
@@ -65,13 +68,14 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
         iy+=r.h
       })
       y=boxY+hsum+4
-      if(i<rows.length){newPage();desenhaLogo(doc,{x:M,y:14,altura:22,cor:rgb(P.logo)});doc.setFont('helvetica','bold');doc.setFontSize(9);clr(P.acct);txt('ORÇAMENTO (continuação)',M+100,30);boxY=48}
+      if(i<rows.length){newPage();cabContinuacao();boxY=48}
     }
 
     // Totais, observacoes e pill de valor: se nao couberem, vao para uma pagina nova.
+    doc.setFont('helvetica','normal');doc.setFontSize(9) // mesma fonte usada para desenhar a observação
     const obsL=cli.obs?wrap(safe(cli.obs),W-2*M):[]
     const need=16+(desconto>0?32:0)+20+(obsL.length?18+obsL.length*11:0)+10+54
-    if(y+need>LIM){newPage();y=30}
+    if(y+need>LIM){newPage();cabContinuacao();y=48}
     let totY=y+16
     if(desconto>0){doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);txt('Subtotal',M,totY);right(fmtBRL(subtotal),W-M,totY);totY+=16;clr(P.acct);txt('Desconto',M,totY);right('- '+fmtBRL(desconto),W-M,totY);totY+=16}
     doc.setFont('helvetica','normal');doc.setFontSize(9);clr(P.sub);const instTotal='ou '+PARCELAS+'x de '+fmtBRL(totalCartao/PARCELAS)+' no cartão de crédito (total '+fmtBRL(totalCartao)+')';txt(instTotal,W/2-doc.getTextWidth(instTotal)/2,totY+4)
@@ -82,7 +86,7 @@ export function usePdfOrcamento({ cartItems, cli, desconto, subtotal, total, tot
       totY+=18+obsL.length*11
     }
     const VAL_Y=totY+10,VAL_H=54;fill(P.acc);rbox(M,VAL_Y,W-2*M,VAL_H,27)
-    doc.setFont('helvetica','bold');doc.setFontSize(11);clr(P.pill);txt('VALOR A VISTA',M+26,VAL_Y+VAL_H/2+4);doc.setFontSize(18);right(fmtBRL(total),W-M-26,VAL_Y+VAL_H/2+6)
+    doc.setFont('helvetica','bold');doc.setFontSize(11);clr(P.pill);txt('TOTAL À VISTA',M+26,VAL_Y+VAL_H/2+4);doc.setFontSize(18);right(fmtBRL(total),W-M-26,VAL_Y+VAL_H/2+6)
 
     // Rodape em todas as paginas
     const validDate=new Date(nowDate);validDate.setDate(validDate.getDate()+7)
